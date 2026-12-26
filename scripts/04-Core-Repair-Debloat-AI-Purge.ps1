@@ -123,7 +123,7 @@ foreach ($ap in $safeAppxPurge) {
 }
 
 # Disable telemetry scheduled tasks
-$taskPats = @('Customer Experience', 'Application Experience', 'Feedback', 'Maps', 'CompatTelRunner', 'Consolidator', 'UsbCeip', 'EdgeUpdate', 'Autochk')
+$taskPats = @('Customer Experience', 'Application Experience', 'Feedback', 'Maps', 'CompatTelRunner', 'Consolidator', 'UsbCeip', 'EdgeUpdate', 'Autochk', 'SustainabilityTelemetry', 'StartOobeAppsScanAfterUpdate')
 if ($Profile -ne 'Gaming') { $taskPats += 'XblGameSave' }
 Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object {
     $full = "$($_.TaskPath)$($_.TaskName)"
@@ -188,8 +188,12 @@ if ($vendor -match 'HUAWEI') {
     } catch { Write-Output "Lenovo LLT note: $($_.Exception.Message)" }
 }
 
-# 6. Hardware, Power, Developer Permissions, Safe MMCSS & Encrypted AdGuard DoH DNS
+# 6. Hardware, Power, Developer Permissions, Native Sudo, Safe MMCSS & Encrypted AdGuard DoH DNS
 powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e 2>$null
+if (Get-Command sudo -ErrorAction SilentlyContinue) {
+    sudo config --enable normal 2>$null | Out-Null
+    Write-Output 'Enabled Windows 11 Native Sudo (inline mode).'
+}
 Set-RegValueSafe 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode' 2
 Set-RegValueSafe 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' 'AllowDevelopmentWithoutDevLicense' 1
 Set-RegValueSafe 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' 'AllowAllTrustedApps' 1

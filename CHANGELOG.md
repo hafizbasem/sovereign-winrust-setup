@@ -2,6 +2,13 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v1.3.0] - 2026-12-26
+
+### Added
+- **WinRust Dynamic Island & Native Speed Boost:** Enabled `topbar-island` (with live clock/stats pill), `topbar-big-alttab`, `topbar-record-mic`, `topbar-start-all-shortcuts`, native WinRust Speed switches (`Calm` quiet background apps, `MemAuto` automatic standby RAM purge, and reversible `Shell Blocker` for legacy Start/Widgets/PhoneLink processes), `rust-search` noise exclusions (`search-exclude.txt`), and starter `folder-labels.txt`.
+- **Windows 11 Native Sudo & Deeper Telemetry Cleanup:** Automatically enables inline Windows Native Sudo (`sudo config --enable normal`) and disables `SustainabilityTelemetry` and `StartOobeAppsScanAfterUpdate`.
+- **Enhanced Emergency Rollback:** `99-Emergency-Rollback.ps1` now also cleanly reverses the WinRust Shell Blocker IFEO entries and Speed boost markers.
+
 ## [v1.2.0] - 2026-12-26
 
 ### Changed

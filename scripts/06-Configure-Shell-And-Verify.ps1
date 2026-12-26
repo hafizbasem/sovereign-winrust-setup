@@ -85,26 +85,53 @@ Set-RegValueSafe $kbToggle 'Layout Hotkey' '2' 'String'
 New-Item -ItemType Directory -Path 'C:\ProgramData\WinRust' -Force | Out-Null
 [System.IO.File]::WriteAllText('C:\ProgramData\WinRust\lang.txt', $WinRustLang, $utf8NoBom)
 
-# Enable WinRust topbar telemetry widgets & quality-of-life features (and keep input language indicator visible)
+# Enable WinRust topbar telemetry widgets, Dynamic Island & quality-of-life features (keep input language indicator visible)
 $roamingDir = Join-Path $up 'AppData\Roaming'
 New-Item -ItemType Directory -Path $roamingDir -Force | Out-Null
 $topbarOpts = @{
-    'topbar-widget-cpu.txt'      = '1'
-    'topbar-widget-memory.txt'   = '1'
-    'topbar-compact-stats.txt'   = '1'
-    'topbar-widget-network.txt'  = '1'
-    'topbar-widget-gpu.txt'      = '1'
-    'topbar-cal-clock.txt'       = '1'
-    'topbar-prtsc-region.txt'    = '1'
-    'topbar-shot-autocopy.txt'   = '1'
-    'topbar-preview-glass.txt'   = '1'
-    'topbar-join-copies.txt'     = '1'
-    'topbar-recycle-bin.txt'     = '1'
+    'topbar-widget-cpu.txt'          = '1'
+    'topbar-widget-memory.txt'       = '1'
+    'topbar-compact-stats.txt'       = '1'
+    'topbar-widget-network.txt'      = '1'
+    'topbar-widget-gpu.txt'          = '1'
+    'topbar-cal-clock.txt'           = '1'
+    'topbar-prtsc-region.txt'        = '1'
+    'topbar-shot-autocopy.txt'       = '1'
+    'topbar-preview-glass.txt'       = '1'
+    'topbar-join-copies.txt'         = '1'
+    'topbar-recycle-bin.txt'         = '1'
+    'topbar-island.txt'              = '1'
+    'topbar-island-stats.txt'        = '1'
+    'topbar-island-rest.txt'         = '2'
+    'topbar-big-alttab.txt'          = '1'
+    'topbar-record-mic.txt'          = '1'
+    'topbar-start-all-shortcuts.txt' = '1'
 }
 foreach ($kv in $topbarOpts.GetEnumerator()) {
     [System.IO.File]::WriteAllText((Join-Path $roamingDir $kv.Key), $kv.Value, $utf8NoBom)
 }
 Remove-Item (Join-Path $roamingDir 'topbar-no-lang.txt') -Force -ErrorAction SilentlyContinue
+
+# Enable WinRust native Speed Boost (Quiet Background Programs, Auto Standby RAM Purge & Shell Blocker)
+[System.IO.File]::WriteAllText('C:\ProgramData\WinRust\calm.txt', '1', $utf8NoBom)
+[System.IO.File]::WriteAllText('C:\ProgramData\WinRust\autopurge.txt', '1', $utf8NoBom)
+$noopDbg = 'C:\Windows\System32\systray.exe'
+foreach ($shellExe in @('StartMenuExperienceHost.exe', 'Widgets.exe', 'WidgetService.exe', 'PhoneExperienceHost.exe')) {
+    Set-RegValueSafe "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$shellExe" 'Debugger' $noopDbg 'String'
+}
+Stop-Process -Name 'StartMenuExperienceHost', 'Widgets', 'WidgetService', 'PhoneExperienceHost' -Force -ErrorAction SilentlyContinue
+
+# Configure rust-search noise exclusions (keeps Alt+Space search fast & clutter-free)
+$wrRoamDir = Join-Path $roamingDir 'WinRust'
+New-Item -ItemType Directory -Path $wrRoamDir -Force | Out-Null
+$searchExcludes = @(
+    'node_modules', '.git', 'target', '__pycache__', '.venv', 'venv', '.next',
+    $ctx.DevCacheDir, $ctx.BackupsDir
+)
+[System.IO.File]::WriteAllText((Join-Path $wrRoamDir 'search-exclude.txt'), (($searchExcludes -join "`r`n") + "`r`n"), $utf8NoBom)
+
+# Configure starter rust-explorer Favorites color label
+[System.IO.File]::WriteAllText((Join-Path $wrRoamDir 'folder-labels.txt'), ("green`t$($ctx.ToolsDir)`r`n"), $utf8NoBom)
 
 # Install official WinRust mods (window-snap, media-widget, antigravity-status)
 $modsDir = Join-Path $roamingDir 'WinRust\mods'

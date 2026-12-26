@@ -30,8 +30,12 @@ foreach ($wr in $wrCandidates) {
     }
 }
 
-# Tier 2: Restore standard Windows Explorer shell, re-enable Windows Search & optionally reset DNS to DHCP
+# Tier 2: Restore standard Windows Explorer shell, remove WinRust Shell Blocker IFEO keys, re-enable Windows Search & optionally reset DNS
 Set-RegValueSafe 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' 'Shell' 'explorer.exe' 'String'
+foreach ($shellExe in @('StartMenuExperienceHost.exe', 'Widgets.exe', 'WidgetService.exe', 'PhoneExperienceHost.exe')) {
+    Remove-ItemProperty -Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\$shellExe" -Name 'Debugger' -Force -ErrorAction SilentlyContinue
+}
+Remove-Item 'C:\ProgramData\WinRust\calm.txt', 'C:\ProgramData\WinRust\autopurge.txt' -Force -ErrorAction SilentlyContinue
 Set-Service -Name WSearch -StartupType Automatic -ErrorAction SilentlyContinue
 Start-Service -Name WSearch -ErrorAction SilentlyContinue
 if ($ResetDNS) {
