@@ -1,7 +1,7 @@
 @{
     IncludeDefaultRules = $true
     Severity = @('Error', 'Warning')
-    ExcludeRule = @(
+    ExcludeRules = @(
         'PSAvoidUsingWriteHost',
         'PSUseShouldProcessForStateChangingFunctions',
         'PSAvoidUsingEmptyCatchBlock',
