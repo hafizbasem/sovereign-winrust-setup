@@ -84,10 +84,41 @@ public class SovereignDisplayHz {
     } catch { Write-Output "Refresh rate check note: $($_.Exception.Message)" }
 }
 
-# 2. Apply WinRust Visual Style (Default: Oxid Liquid Glass GPU Dock) + Dock Space Reservation
+# 2. Apply WinRust Visual Style (Default: Oxid Liquid Glass GPU Dock) + Dock Space + Themed Icon Menus
 [System.IO.File]::WriteAllText('C:\ProgramData\WinRust\style.txt', $WinRustStyle, $utf8NoBom)
 [System.IO.File]::WriteAllText((Join-Path $roaming 'topbar-dock-space.txt'), '1', $utf8NoBom)
-Write-Output "Configured WinRust visual style: $WinRustStyle (with dock space reservation)."
+[System.IO.File]::WriteAllText((Join-Path $wrRoam 'desktop-menu-theme.txt'), '1', $utf8NoBom)
+Write-Output "Configured WinRust visual style: $WinRustStyle (with dock space reservation & modern themed icon menus)."
+
+# 2b. Clean dead BleachBit shell entry & register clean 'Open in Rio Terminal' / 'Open in Antigravity' context menu actions
+foreach ($deadCtx in @(
+    'HKLM:\SOFTWARE\Classes\AllFilesystemObjects\shell\shred.bleachbit',
+    "$($ctx.UserRegRoot)\Software\Classes\AllFilesystemObjects\shell\shred.bleachbit"
+)) {
+    if (Test-Path $deadCtx) { Remove-Item -Path $deadCtx -Recurse -Force -ErrorAction SilentlyContinue }
+}
+$clsRoot = "$($ctx.UserRegRoot)\Software\Classes"
+$agExe = Join-Path $up 'AppData\Local\Programs\Antigravity\Antigravity.exe'
+if (Test-Path $agExe) {
+    foreach ($pair in @(
+        @{Sub='Directory\shell\OpenInAntigravity'; Arg='"%1"'},
+        @{Sub='Directory\Background\shell\OpenInAntigravity'; Arg='"%V"'}
+    )) {
+        $p = Join-Path $clsRoot $pair.Sub
+        New-Item -Path "$p\command" -Force | Out-Null
+        Set-ItemProperty -Path $p -Name '(default)' -Value 'Open in Antigravity'
+        Set-ItemProperty -Path $p -Name 'Icon' -Value $agExe
+        Set-ItemProperty -Path "$p\command" -Name '(default)' -Value "`"$agExe`" $($pair.Arg)"
+    }
+}
+$rioExe = 'C:\Program Files\Rio\rio.exe'
+if (Test-Path $rioExe) {
+    $p = Join-Path $clsRoot 'Directory\shell\Open Rio here'
+    New-Item -Path "$p\command" -Force | Out-Null
+    Set-ItemProperty -Path $p -Name '(default)' -Value 'Open in Rio Terminal'
+    Set-ItemProperty -Path $p -Name 'Icon' -Value $rioExe
+    Set-ItemProperty -Path "$p\command" -Name '(default)' -Value "`"$rioExe`" --working-dir `"%1`""
+}
 
 # 3. Clean ONLY Dead/Broken Desktop Shortcuts (target .exe missing; never touches valid apps or personal files)
 $ws = New-Object -ComObject WScript.Shell
