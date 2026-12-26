@@ -2,6 +2,13 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v1.6.0] - 2026-12-26
+
+### Added & Fixed
+- **Full `rust-explorer` Power Upgrades:** Enabled `single-window` (all folders open as tabs inside one window), `auto-folder-sizes` (live real folder sizes in the Size column), `zip-default-app` (64x faster native Rust ZIP handler), and `group-by-type-downloads` (auto-groups `Downloads` by file category).
+- **3-Finger Precision Touchpad Gestures:** Configured native Windows Precision Touchpad + WinRust `topbar` integration for Left/Right = Switch Apps, Up = Task View, Down = Show Desktop.
+- **Oxid Dock Visual Polish:** Adjusted `glass.txt` dock height to `dock=2` (`42px`) so stacked compact `CPU / RAM` telemetry pills render crisply with zero vertical clipping.
+
 ## [v1.5.0] - 2026-12-26
 
 ### Added

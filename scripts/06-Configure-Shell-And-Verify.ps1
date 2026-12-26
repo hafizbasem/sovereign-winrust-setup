@@ -167,8 +167,8 @@ $reDir     = Join-Path $roamingDir 'rust-explorer'
 $wrRoaming = Join-Path $roamingDir 'WinRust'
 New-Item -ItemType Directory -Path $reDir, $wrRoaming -Force | Out-Null
 
-# Enable all 6 visual & UX features (keep hover previews active & show file extensions)
-foreach ($marker in @('nav-icons', 'type-badges', 'zebra-rows', 'smooth-scroll', 'fitted-columns', 'show-hidden')) {
+# Enable all 10 visual & UX features (single-window tabs, auto folder sizes, 64x ZIP default, grouped Downloads, hover previews & file extensions)
+foreach ($marker in @('nav-icons', 'type-badges', 'zebra-rows', 'smooth-scroll', 'fitted-columns', 'show-hidden', 'single-window', 'auto-folder-sizes', 'zip-default-app', 'group-by-type-downloads')) {
     [System.IO.File]::WriteAllText((Join-Path $reDir $marker), '1', $utf8NoBom)
 }
 Remove-Item (Join-Path $reDir 'no-hover-preview') -Force -ErrorAction SilentlyContinue

@@ -89,9 +89,18 @@ public class SovereignDisplayHz {
 [System.IO.File]::WriteAllText((Join-Path $roaming 'topbar-dock-space.txt'), '1', $utf8NoBom)
 [System.IO.File]::WriteAllText((Join-Path $wrRoam 'desktop-menu-theme.txt'), '1', $utf8NoBom)
 [System.IO.File]::WriteAllText((Join-Path $wrRoam 'desktop-bin-hidden.txt'), '1', $utf8NoBom)
-$glassCfg = "liquid=1`ntint=28`nclarity=45`nappearance=2`nsearch=1`ntaskview=1`nbell=1`nfill=0`nfloat=1`nshelf=1`nicon=1`ndock=1`nfavorites=1`nrows=2`ndots=1`nseconds=1`nfont=0`nround=75`nrecent=6`nstore=1`nlook=2`nmostused=1`n"
+$glassCfg = "liquid=1`ntint=28`nclarity=45`nappearance=2`nsearch=1`ntaskview=1`nbell=1`nfill=0`nfloat=1`nshelf=1`nicon=1`ndock=2`nfavorites=1`nrows=2`ndots=1`nseconds=1`nfont=0`nround=75`nrecent=6`nstore=1`nlook=2`nmostused=1`n"
 [System.IO.File]::WriteAllText('C:\ProgramData\WinRust\glass.txt', $glassCfg, $utf8NoBom)
-Write-Output "Configured WinRust visual style: $WinRustStyle (tuned Liquid Glass shader, dock space, hidden desktop bin & modern themed icon menus)."
+
+# Configure Precision Touchpad 3-finger gestures (Left/Right=Switch Apps, Up=Task View, Down=Show Desktop)
+$tpKey = "$($ctx.UserRegRoot)\Software\Microsoft\Windows\CurrentVersion\PrecisionTouchPad"
+Set-RegValueSafe $tpKey 'ThreeFingerSlideEnabled' 1 'DWord'
+Set-RegValueSafe $tpKey 'ThreeFingerLeft'  1 'DWord'
+Set-RegValueSafe $tpKey 'ThreeFingerRight' 1 'DWord'
+Set-RegValueSafe $tpKey 'ThreeFingerUp'    2 'DWord'
+Set-RegValueSafe $tpKey 'ThreeFingerDown'  3 'DWord'
+Remove-Item (Join-Path $roaming 'topbar-touchpad-swipes.txt') -Force -ErrorAction SilentlyContinue
+Write-Output "Configured WinRust visual style: $WinRustStyle (42px Liquid Glass dock, 3-finger touchpad gestures, dock space, hidden desktop bin & themed icon menus)."
 
 # 2a. Create Native WinRust Desktop Background Quick-Menus (%LOCALAPPDATA%\WinRust\desktop-menu.d\*.tsv)
 $menuDir = Join-Path $localApp 'WinRust\desktop-menu.d'
