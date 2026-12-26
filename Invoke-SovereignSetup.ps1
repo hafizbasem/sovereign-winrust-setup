@@ -13,7 +13,7 @@
 #>
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
-    [ValidateSet('en', 'ar')][string]$WinRustLang = 'en',
+    [string]$WinRustLang = 'en',
     [switch]$AuditOnly,
     [switch]$IncludeAutomation,
     [switch]$IncludeZen,
@@ -35,7 +35,7 @@ $ctx = Get-SovereignContext -PreferredHub $HubRoot
 
 if ($AuditOnly) {
     Write-Output "`n[AuditOnly] Inspection complete. Review:"
-    Write-Output "  - $(Join-Path $ctx.HubRoot 'Arabic_Audit_Report.md')"
+    Write-Output "  - $(Join-Path $ctx.HubRoot 'Audit_Report.md')"
     Write-Output "  - $(Join-Path $ctx.HubRoot 'machine-profile.json')"
     exit 0
 }

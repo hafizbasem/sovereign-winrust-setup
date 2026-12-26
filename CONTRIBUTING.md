@@ -1,6 +1,6 @@
 # Contributing to Sovereign-WinRust 🦀⚡
 
-Thank you for helping make Windows 11 faster, cleaner, and 100% Pure-Rust!
+Thank you for helping make Windows 10/11 faster, cleaner, and 100% Pure-Rust!
 
 ## Core Design Principles
 
@@ -9,7 +9,7 @@ Before opening a Pull Request, make sure your change respects all four project p
 1. **WinRust-First, Zero-Overlap:** Never add an external tool that duplicates a built-in `WinRust` module (Taskbar, File Explorer, NTFS Search, Task Manager, Disk Map, Photo Viewer, Settings, Notepad, Calculator, Media Player).
 2. **100% Pure-Rust Preference:** Avoid Electron, heavy .NET desktop wrappers, JVM, Python, or Go bloat where an actively maintained Pure-Rust native alternative exists.
 3. **Zero-Format & Zero-Data-Loss:** Never hardcode usernames, SIDs, or drive letters (always use `Get-SovereignContext` from `scripts/00-Common.ps1`), and never delete user data or existing browsers without explicit opt-in and safety gates.
-4. **English Repo, Arabic Agent UX:** Keep repository code, commits, and English docs clean in English while maintaining Arabic support in `AGENTS.md`, `01-Audit-Machine.ps1`, `06-Configure-Shell-And-Verify.ps1`, and `docs/ARABIC_GUIDE.md`.
+4. **100% English Standards:** Keep all code, commits, documentation, agent playbooks, and generated Markdown audit/verification reports in clear, concise English.
 
 ## Local Validation Checklist
 
@@ -30,4 +30,4 @@ Get-ChildItem -Filter '*.ps1' -Recurse | ForEach-Object {
 ## Great Ways to Contribute
 - Add lightweight OEM battery/fan replacements (e.g., Dell, HP, MSI, Framework) to `scripts/04-Core-Repair-Debloat-AI-Purge.ps1`.
 - Add verified `WinRust` Rhai mods or themes.
-- Improve Arabic/English bilingual keyboard layout & RTL shell polish.
+- Improve multi-language keyboard layout switching & `rust-explorer` productivity integrations.

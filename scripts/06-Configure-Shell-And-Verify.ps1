@@ -1,13 +1,14 @@
 ﻿<#
 .SYNOPSIS
-    Phase 5: Wires PowerShell 7 profile (Starship, zoxide, eza, yazi, xh, mise), Rio OLED terminal,
-    Git Delta, Espanso starter snippets, topgrade.toml, clean User PATH, Final Restore Point 03,
-    and generates the final Before vs After Arabic Verification Report.
+    Phase 5: Wires PowerShell 7 profile (Starship, zoxide, eza, xh, mise), Rio OLED terminal,
+    Git Delta, Espanso starter snippets, topgrade.toml, WinRust topbar widgets/themes/mods,
+    WinRust rust-explorer power-user upgrades, multi-language keyboard switching, clean User PATH,
+    Final Restore Point 03, and generates the final Before vs After Verification Report.
 #>
 #Requires -RunAsAdministrator
 param(
     [string]$HubRoot,
-    [ValidateSet('en', 'ar')][string]$WinRustLang = 'en'
+    [string]$WinRustLang = 'en'
 )
 
 $ErrorActionPreference = 'Continue'
@@ -16,7 +17,7 @@ $ctx = Get-SovereignContext -PreferredHub $HubRoot
 $repoRoot = Split-Path -Path $PSScriptRoot -Parent
 Start-Transcript -Path (Join-Path $ctx.LogsDir "06-ConfigureVerify_$($ctx.DateStamp).log") -Force
 
-Write-Banner "PHASE 5: SHELL WIRING, FINAL RESTORE POINT & ARABIC VERIFICATION REPORT"
+Write-Banner "PHASE 5: SHELL, WINRUST WIRING, FINAL RESTORE POINT & VERIFICATION REPORT"
 
 $up = $ctx.UserProfile
 
@@ -80,11 +81,11 @@ Set-RegValueSafe $kbToggle 'Hotkey' '1' 'String'
 Set-RegValueSafe $kbToggle 'Language Hotkey' '1' 'String'
 Set-RegValueSafe $kbToggle 'Layout Hotkey' '2' 'String'
 
-# Set WinRust UI Language (en or ar — instant live switch without restart)
+# Set WinRust UI Language (instant live switch without restart)
 New-Item -ItemType Directory -Path 'C:\ProgramData\WinRust' -Force | Out-Null
 [System.IO.File]::WriteAllText('C:\ProgramData\WinRust\lang.txt', $WinRustLang, $utf8NoBom)
 
-# Enable WinRust topbar telemetry widgets & quality-of-life features (and keep ENG/ARA language indicator visible!)
+# Enable WinRust topbar telemetry widgets & quality-of-life features (and keep input language indicator visible)
 $roamingDir = Join-Path $up 'AppData\Roaming'
 New-Item -ItemType Directory -Path $roamingDir -Force | Out-Null
 $topbarOpts = @{
@@ -177,12 +178,11 @@ if (Test-Path $ouchExe) {
 # 5. Final Restore Point 03
 Invoke-SafeRestorePoint -Description "03-Sovereign-PureRust-Complete-$($ctx.DateStamp)"
 
-# 6. Generate Before vs After Arabic Final Verification Report
+# 6. Generate Before vs After Final Verification Report
 $beforePath = Join-Path $ctx.HubRoot 'machine-profile.json'
 $before = if (Test-Path $beforePath) { Get-Content $beforePath -Raw | ConvertFrom-Json } else { $null }
 
 $os = Get-CimInstance Win32_OperatingSystem
-$cs = Get-CimInstance Win32_ComputerSystem
 $cVol = Get-Volume -DriveLetter C
 $freeRamAfter = [math]::Round($os.FreePhysicalMemory / 1MB, 2)
 $cFreeAfter   = [math]::Round($cVol.SizeRemaining / 1GB, 2)
@@ -191,33 +191,33 @@ $rpCount      = (Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Measur
 $dnsNow       = ((Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object { $_.ServerAddresses.Count -gt 0 } | Select-Object -First 1).ServerAddresses) -join ', '
 $rustBins     = (Get-ChildItem $ctx.RustBinDir -Filter '*.exe' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name) -join ', '
 
-$bFreeRam = if ($before) { "$($before.FreeRAM_GB) GB" } else { '—' }
-$bCFree   = if ($before) { "$($before.C_FreeGB) GB" } else { '—' }
-$bDNS     = if ($before) { $before.DNS } else { '—' }
+$bFreeRam = if ($before) { "$($before.FreeRAM_GB) GB" } else { '--' }
+$bCFree   = if ($before) { "$($before.C_FreeGB) GB" } else { '--' }
+$bDNS     = if ($before) { $before.DNS } else { '--' }
 
 $finalReport = @"
-# التقرير النهائي الموثّق — `Sovereign-WinRust` 🦀⚡
+# Final Verification Report — `Sovereign-WinRust` 🦀⚡
 
-> **تاريخ الإنجاز:** $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') | **مركز النسخ والأدوات:** ``$($ctx.HubRoot)``
+> **Completed:** $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') | **Backup & Tools Hub:** ``$($ctx.HubRoot)``
 
-| المؤشر | قبل التنفيذ | بعد التنفيذ الآن |
+| Metric | Before | After |
 | :--- | :---: | :---: |
-| **الرام المتاحة (`Free RAM`)** | $bFreeRam | **$freeRamAfter GB** |
-| **المساحة الفارغة في `C:`** | $bCFree | **$cFreeAfter GB** |
-| **الـ DNS المشفّر** | ``$bDNS`` | **``$dnsNow`` (AdGuard DoH)** |
-| **حزم `OneDrive / CoreAI / Copilot / CrossDevice`** | نشطة | **$aiLeft (صفر!)** |
-| **نقاط الاستعادة المحفوظة** | — | **$rpCount نقاط** |
-| **أدوات Rust الجاهزة في `RustBin`** | — | ``$rustBins`` |
+| **Free RAM** | $bFreeRam | **$freeRamAfter GB** |
+| **Free Space on `C:`** | $bCFree | **$cFreeAfter GB** |
+| **Encrypted DNS** | ``$bDNS`` | **``$dnsNow`` (AdGuard DoH)** |
+| **Remaining `OneDrive / CoreAI / Copilot / CrossDevice` Packages** | Active | **$aiLeft (Zero!)** |
+| **System Restore Points Saved** | -- | **$rpCount point(s)** |
+| **Pure-Rust CLI Binaries in `RustBin`** | -- | ``$rustBins`` |
 
-## الخطوة الأخيرة (تستغرق دقيقة واحدة فقط):
-1. **أعد تشغيل الجهاز مرة واحدة الآن (`Restart`)** لتثبيت إزالة حزم الـ AI وتشغيل `WinRust Shell` و`Balanced` و`HAGS` و`MMCSS` بأعلى كفاءة.
-2. افتح **`Zen Browser`** — ستجد **`uBlock Origin`** و**`Bitwarden`** و**`AdGuard DoH`** مفعّلة تلقائياً، واربط **WhatsApp Web** *(متصفحك القديم لم يُحذف ونسخته الاحتياطية محفوظة في ``$($ctx.BackupsDir)``)*.
-3. للتراجع الكامل في أي وقت، شغّل ``.\scripts\99-Emergency-Rollback.ps1`` بصلاحيات المسؤول.
+## Final Steps (1 Minute):
+1. **Perform one clean restart (`Restart`)** so Windows finalizes AI package removal and starts `WinRust`, `Balanced`, `HAGS`, and `MMCSS` cleanly.
+2. Launch **`Helium Browser`** — enjoy zero-bloat Chromium with **100% Chrome Web Store Extensions** and built-in **uBlock Origin** *(your previous browser was NOT uninstalled and its full profile backup is saved in ``$($ctx.BackupsDir)``)*.
+3. To roll back at any time, run ``.\scripts\99-Emergency-Rollback.ps1 -ResetDNS -OpenSystemRestore`` as Administrator.
 "@
 
-$finalPath = Join-Path $ctx.HubRoot 'Arabic_Final_Report.md'
+$finalPath = Join-Path $ctx.HubRoot 'Final_Report.md'
 Set-Content -Path $finalPath -Value $finalReport -Encoding UTF8
-Write-Output "Saved Final Arabic Report: $finalPath"
+Write-Output "Saved Final Report: $finalPath"
 Write-Output "Metrics => FreeRAM: $freeRamAfter GB | C_Free: $cFreeAfter GB | AI_OneDrive_Left: $aiLeft | RestorePoints: $rpCount"
 
 Write-Banner "ALL PHASES COMPLETED! PLEASE REBOOT ONCE CLEANLY."

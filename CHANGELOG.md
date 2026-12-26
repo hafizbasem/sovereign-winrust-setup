@@ -2,6 +2,11 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v1.2.0] - 2026-12-26
+
+### Changed
+- **100% Full-English Repository & User Experience:** Standardized all documentation, AI agent playbooks (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, Copilot instructions), starter snippets, generated reports (`Audit_Report.md`, `Final_Report.md`), and `docs/QUICK_START.md` into clean, international English.
+
 ## [v1.1.0] - 2026-12-26
 
 ### Changed & Added
@@ -11,14 +16,13 @@ All notable changes to **Sovereign-WinRust** are documented here.
 ## [v1.0.0] - 2026-12-26
 
 ### Added
-- **Universal AI Agent Autonomous Playbook:** Native instructions for Antigravity, OpenCode, Claude Code, Codex, Cursor, Windsurf, Gemini CLI, and GitHub Copilot (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`) with full **Arabic** machine audits and Before/After verification reports.
+- **Universal AI Agent Autonomous Playbook:** Native instructions for Antigravity, OpenCode, Claude Code, Codex, Cursor, Windsurf, Gemini CLI, and GitHub Copilot (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`).
 - **Zero-Loss Safety & Recovery Engine:** Automatic System Restore Points (01/02/03), Registry hive backups (`Winlogon`, `IFEO`, `Startup`), zero-loss Chromium/Firefox browser profile backups (preserving WhatsApp Web IndexedDB), and 3-tier `99-Emergency-Rollback.ps1` (`-ResetDNS`, `-OpenSystemRestore`).
 - **OneDrive File Rescue & Root Eradication:** Safe Known Folder migration (`Desktop`, `Documents`, `Pictures`, `Music`, `Videos`, `Attachments`) with a `0`-file safety gate before root uninstall and permanent GPO block.
-- **OS Repair, AI Purge & Smart OEM Cutover:** `DISM`/`SFC`/`WinSxS` cleanup, `zoicware/RemoveWindowsAI` (strictly invoked via Windows PowerShell 5.1, keeping Defender & NPU), dynamic OEM detection (**Huawei → `HwCharge` 75–80% BIOS task**, **ASUS → `G-Helper`**, **Lenovo → `LenovoLegionToolkit`**), encrypted **AdGuard DoH DNS**, and safe `MMCSS`/`HAGS`/`Balanced`/`Developer Mode` tuning.
+- **OS Repair, AI Purge & Smart OEM Cutover:** `DISM`/`SFC`/`WinSxS` cleanup, `zoicware/RemoveWindowsAI` (strictly invoked via Windows PowerShell 5.1, keeping Defender & NPU), dynamic OEM detection (**Huawei -> `HwCharge` 75-80% BIOS task**, **ASUS -> `G-Helper`**, **Lenovo -> `LenovoLegionToolkit`**), encrypted **AdGuard DoH DNS**, and safe `MMCSS`/`HAGS`/`Balanced`/`Developer Mode` tuning.
 - **WinRust-First, Zero-Overlap 100% Pure-Rust Stack:**
   - `HuhDept/WinRust` (SHA-256 verified) with absolute priority over all built-in shell/desktop modules + Plan B `fursonek/smooth` standby.
   - Dual Complementary Pure-Rust App Stores: **`Altair App Store`** (Rust + GPUI, SHA-256 verified, all Windows apps + clean uninstall/orphan cleanup) + **`Rustyard`** (Rust + Iced, SHA-256 verified, `oxidize` + MCP server).
   - Non-overlapping Pure-Rust suite: `Krokiet`, `Sniffnet`, `rustic`, `ouch`, `sendme`, `Rio` OLED + `PowerShell 7` + `Starship` + `JetBrainsMono Nerd Font`, `Git` + `delta`, `eza`, `fd`, `ripgrep`, `bat`, `zoxide`, `Atuin`, `Yaak`, `xh`, `mise`, `uv`, `topgrade`, `Espanso`, `PasteBar`, `CC-Switch`.
-  - `Zen Browser` with enterprise `policies.json` (`uBlock Origin`, `Bitwarden`, AdGuard DoH, built-in password manager disabled so Bitwarden works seamlessly) + opt-in `-IncludeChromium` (`Helium`), `-IncludeZed` (`Zed`), and `-IncludeAutomation` (`Playwright MCP` + `Patchright` + `Camoufox` on `<Hub>\DevCache`).
-- **WinRust Taskbar (`topbar`) & Bilingual Keyboard Polish:** 11 live telemetry & productivity widgets (compact CPU/RAM, GPU, Network speed, Calendar live seconds clock, `PrtSc` region snip + auto-copy, glass previews, Recycle Bin), guaranteed `Alt+Shift` / `Ctrl+Shift` / `Win+Space` + visible `ENG/ARA` taskbar switcher, `-WinRustLang en|ar`, 3 official verified mods (`window-snap`, `media-widget`, `antigravity-status`), and 12 official WinRust themes (`Mist Teal` + `Resource Colors`).
+- **WinRust Taskbar (`topbar`) & Multi-Language Keyboard Polish:** 11 live telemetry & productivity widgets (compact CPU/RAM, GPU, Network speed, Calendar live seconds clock, `PrtSc` region snip + auto-copy, glass previews, Recycle Bin), guaranteed `Alt+Shift` / `Ctrl+Shift` / `Win+Space` + visible taskbar switcher, 3 official verified mods (`window-snap`, `media-widget`, `antigravity-status`), and 12 official WinRust themes (`Mist Teal` + `Resource Colors`).
 - **GitHub Actions CI:** Automated Windows PowerShell AST parser, `PSScriptAnalyzer`, JSON/privacy leak checks, and live `-AuditOnly` integration test on `windows-latest`.

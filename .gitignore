@@ -1,9 +1,9 @@
-# Generated runtime logs, audits, and backups
+# Generated local outputs and caches
 *.log
 machine-profile.json
-Arabic_Audit_Report.md
-Arabic_Final_Report.md
-Backups/
-Installers/
-.DS_Store
-Thumbs.db
+Audit_Report.md
+Final_Report.md
+/Backups/
+/Installers/
+/DevCache/
+/Logs/

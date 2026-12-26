@@ -70,7 +70,7 @@ jobs:
           .\Invoke-SovereignSetup.ps1 -AuditOnly -HubRoot $smokeHub
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $jsonPath = Join-Path $smokeHub 'machine-profile.json'
-          $mdPath   = Join-Path $smokeHub 'Arabic_Audit_Report.md'
+          $mdPath   = Join-Path $smokeHub 'Audit_Report.md'
           if (-not (Test-Path $jsonPath) -or -not (Test-Path $mdPath)) {
               Write-Error "Missing expected audit artifacts in $smokeHub"
               exit 1

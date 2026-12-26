@@ -7,7 +7,7 @@ body:
     id: description
     attributes:
       label: What happened?
-      description: Describe the issue clearly (Arabic or English welcome).
+      description: Describe the issue clearly with reproduction steps.
     validations:
       required: true
   - type: input

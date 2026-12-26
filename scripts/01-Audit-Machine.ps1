@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
     Read-only forensic hardware, OS, OEM, browser, OneDrive, and RAM audit.
-    Generates both machine-profile.json and a human-readable Arabic_Audit_Report.md.
+    Generates both machine-profile.json and a human-readable Audit_Report.md.
 #>
 param([string]$HubRoot)
 
@@ -123,57 +123,57 @@ $profileObj = [PSCustomObject]@{
 $jsonPath = Join-Path $ctx.HubRoot 'machine-profile.json'
 $profileObj | ConvertTo-Json -Depth 6 | Set-Content -Path $jsonPath -Encoding UTF8
 
-# Build Human-Readable Arabic Report
+# Build Human-Readable English Audit Report
 $browserRows = if ($browsers.Count -gt 0) {
-    ($browsers | ForEach-Object { "| **$($_.Name)** | $($_.Profiles) بروفايل | $($_.SizeMB) MB | يُنسخ احتياطياً ولا يُحذف |" }) -join "`n"
-} else { "| لا توجد متصفحات مكتشفة | 0 | 0 MB | — |" }
+    ($browsers | ForEach-Object { "| **$($_.Name)** | $($_.Profiles) profile(s) | $($_.SizeMB) MB | Backed up intact, never uninstalled |" }) -join "`n"
+} else { "| No browsers detected | 0 | 0 MB | -- |" }
 
 $volRows = ($vols | ForEach-Object { "| **$($_.Drive)** ($($_.Label)) | $($_.FS) | $($_.SizeGB) GB | **$($_.FreeGB) GB** |" }) -join "`n"
 $procRows = ($topProcs | Select-Object -First 8 | ForEach-Object { "| `$($_.Name)` | $($_.Count) | $($_.RAM_MB) MB |" }) -join "`n"
 
-$arReport = @"
-# التقرير التشخيصي الشامل للجهاز — `Sovereign-WinRust` 🦀⚡
+$reportMd = @"
+# Forensic Machine Audit Report — `Sovereign-WinRust` 🦀⚡
 
-> **تاريخ الفحص:** $($profileObj.AuditDate) | **مركز النسخ والأدوات المختار تلقائياً:** ``$($ctx.HubRoot)``
+> **Audit Timestamp:** $($profileObj.AuditDate) | **Auto-Selected Backup & Tools Hub:** ``$($ctx.HubRoot)``
 
 ---
 
-## 1. مواصفات العتاد والنظام
-| البند | القيمة المكتشفة |
+## 1. Hardware & Operating System Profile
+| Metric | Detected Value |
 | :--- | :--- |
-| **الشركة والموديل** | $($cs.Manufacturer) — $($cs.Model) *(استراتيجية OEM: **$oemStrategy**)* |
-| **نظام التشغيل** | $($profileObj.OS) |
-| **المعالج** | $($profileObj.CPU) |
-| **كرت الشاشة والعرض** | $($profileObj.GPU) |
-| **الذاكرة العشوائية (RAM)** | الإجمالي: **$totalRamGB GB** • المستهلك: **$usedRamGB GB** • المتاح: **$freeRamGB GB** |
-| **نزيف واجهة ويندوز والـ OEM حالياً** | **$shellBloatMB MB** *(عدد عمليات `svchost`: $svchostCount)* |
-| **خطة الطاقة و`Developer Mode`** | ``$powerScheme`` • `DevMode = $devMode` |
-| **الـ DNS الحالي** | ``$dnsNow`` |
+| **Manufacturer & Model** | $($cs.Manufacturer) — $($cs.Model) *(OEM Strategy: **$oemStrategy**)* |
+| **Operating System** | $($profileObj.OS) |
+| **CPU** | $($profileObj.CPU) |
+| **GPU & Display** | $($profileObj.GPU) |
+| **Memory (RAM)** | Total: **$totalRamGB GB** • Used: **$usedRamGB GB** • Free: **$freeRamGB GB** |
+| **Windows Shell & OEM Bloat Footprint** | **$shellBloatMB MB** *(active `svchost` count: $svchostCount)* |
+| **Power Scheme & Developer Mode** | ``$powerScheme`` • `DevMode = $devMode` |
+| **Current DNS Servers** | ``$dnsNow`` |
 
-## 2. الأقراص المتوفرة
-| القرص | النظام | السعة | المساحة الفارغة |
+## 2. Storage Volumes
+| Drive | File System | Total Size | Free Space |
 | :--- | :---: | :---: | :---: |
 $volRows
 
-## 3. فحص `OneDrive` (حماية حرجة قبل الحذف!)
-- **وجود مجلد `OneDrive`:** ``$odExists``
-- **هل `Desktop / Documents / Pictures` محوّلة داخل `OneDrive`؟** ``$odRedirected``
-- **عدد الملفات داخل `OneDrive`:** **$odFilesCount ملفاً** *(سيتم نقلها بأمان 100% للمجلدات المحلية قبل اقتلاع OneDrive!)*
+## 3. OneDrive Safety Check (Pre-Migration Guard)
+- **OneDrive Directory Present:** ``$odExists``
+- **Known Folders Redirected into OneDrive (`Desktop`/`Documents`/`Pictures`):** ``$odRedirected``
+- **Files Inside OneDrive:** **$odFilesCount file(s)** *(100% safely migrated to local storage before OneDrive removal)*
 
-## 4. المتصفحات وبيانات الجلسات (واتساب ويب وغيرها)
-| المتصفح | عدد البروفايلات | الحجم | السياسة الأمنية |
+## 4. Detected Browsers & Session Data (WhatsApp Web, Cookies, Extensions)
+| Browser | Profiles | Size | Safety Policy |
 | :--- | :---: | :---: | :--- |
 $browserRows
 
-## 5. أعلى العمليات استهلاكاً للرام حالياً
-| العملية | العدد | الرام |
+## 5. Top Memory-Consuming Processes
+| Process | Instances | RAM |
 | :--- | :---: | :---: |
 $procRows
 "@
 
-$arPath = Join-Path $ctx.HubRoot 'Arabic_Audit_Report.md'
-Set-Content -Path $arPath -Value $arReport -Encoding UTF8
+$reportPath = Join-Path $ctx.HubRoot 'Audit_Report.md'
+Set-Content -Path $reportPath -Value $reportMd -Encoding UTF8
 
 Write-Output "Saved machine profile JSON: $jsonPath"
-Write-Output "Saved Arabic Audit Report:  $arPath"
+Write-Output "Saved Audit Report:         $reportPath"
 Write-Output "Summary => OEM: $oemStrategy | FreeRAM: $freeRamGB GB | ShellBloat: $shellBloatMB MB | OneDriveFiles: $odFilesCount | Hub: $($ctx.HubRoot)"

@@ -6,7 +6,7 @@ matches:
         type: date
         params:
           format: "%Y-%m-%d"
-  - trigger: ":wa-hi"
-    replace: "السلام عليكم ورحمة الله وبركاته، أهلاً بك! كيف يمكنني مساعدتك اليوم؟"
+  - trigger: ":hi"
+    replace: "Hello! Thanks for reaching out — how can I help you today?"
   - trigger: ":or-url"
     replace: "https://openrouter.ai/api/v1/chat/completions"
