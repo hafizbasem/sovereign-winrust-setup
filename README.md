@@ -16,8 +16,8 @@ flowchart TD
     B --> C["3. OneDrive File Rescue & Root Eradication (Zero File Loss + Permanent GPO Block)"]
     C --> D["4. OS Core Repair (DISM/SFC/WinSxS) + RemoveWindowsAI + Privacy/CDP/MMCSS/DoH DNS"]
     D --> E["5. Smart OEM Bloat Cutover (Huawei->HwCharge 8KB / ASUS->G-Helper / Lenovo->LLT)"]
-    E --> F["6. 100% Pure-Rust Stack: WinRust + Argus + RustyFiles + Rustyard + RBU + Krokiet + Zed + Rio + CLI"]
-    F --> G["7. Privacy Browsers (Zen auto-configured w/ uBlock + Bitwarden & Helium) + Isolated Automation"]
+    E --> F["6. WinRust-First Zero-Overlap Pure-Rust Stack: WinRust + Altair + Rustyard + Krokiet + Sniffnet + Rio"]
+    F --> G["7. Privacy Browser (Zen auto-configured w/ uBlock + Bitwarden + Native PDF) + Optional Automation"]
     G --> H["8. Before vs After Verification Report (Arabic) + 3-Tier Emergency Rollback"]
 ```
 
@@ -27,12 +27,13 @@ flowchart TD
   - **Huawei MateBook:** Verifies BIOS ACPI-WMI support with `HwChargeCli` (`8 KB`, `0 MB` RAM) for 75%–80% battery limit before removing bloated `Huawei PC Manager` while preserving `HW OSD` (Fn keys).
   - **ASUS:** Downloads `G-Helper` as a zero-bloat replacement for Armoury Crate.
   - **Lenovo:** Downloads `Lenovo Legion Toolkit` as a replacement for Vantage.
-- **100% Pure-Rust Modern Stack (No Electron, No .NET Bloat, No JVM):**
-  - **Shell & System:** `WinRust` (all 12 modules: `topbar`, `rust-explorer`, `rust-search`, `rtaskmgr-win32`, `rust-settings`, `wintools`, `debloat`, `purge` + Plan B `Smooth`), `Argus` (GPU Task Manager + MCP), `RustyFiles` (GPU Dual-Pane Explorer + QuickLook), `rustyard` (Rust App Store), `RBU` (Rust Bulk Uninstaller), `Krokiet` (`Czkawka` Rust+Slint), `Sniffnet` (Rust Network Monitor).
-  - **Backup, Archive & P2P:** `rustic` (Rust rewrite of Restic), `ouch` (Rust universal archive tool), `sendme` (Rust Iroh P2P transfer).
-  - **Dev, API & Productivity:** `Zed`, `Rio` (OLED + JetBrainsMono Nerd Font), `Starship`, `Nushell`, `Yazi`, `Atuin`, `mise`, `delta` (auto-wired into `.gitconfig`), `Hurl`, `ATAC`, `Yaak`, `xh`, `Espanso`, `PasteBar`, `CC-Switch`, `topgrade`, `uv`, `ripgrep`, `bat`, `fd`, `eza`, `zoxide`, `bottom`.
+- **WinRust-First, Zero-Overlap 100% Pure-Rust Stack (WinRust Owns All Built-in Shell/Desktop Modules — Zero Duplicates, Zero Electron/.NET/JVM Bloat):**
+  - **All-in-One Desktop Core (`WinRust` Absolute Priority):** `WinRust` natively owns Taskbar (`topbar`), Shell & File Explorer (`rust-explorer` + built-in ZIP/7z), Instant NTFS Search (`rust-search`), Task Manager + `rs-du` (`rtaskmgr-win32`), Disk Usage Map (`wiztree` / `WinRust Disk`), Photo Viewer (`photoview`), Settings (`rust-settings` with Arabic UI), Shortcuts (`rust-shortcuts`), and `wintools` (Notepad, Calculator, Media Player, Regedit, Event Viewer, Device Manager, Disk Management) *(with `fursonek/smooth` saved strictly as a 3 MB emergency standby file in Backups)*.
+  - **Dual Complementary Pure-Rust App Stores:** **`Altair App Store`** (`Pure Rust + GPUI` — all Windows apps across WinGet/MS Store/Scoop/GitHub + Clean Uninstall Quarantine & Orphan Cleanup) + **`Rustyard`** (`Pure Rust + Iced` — Rust alternatives discovery via `oxidize` + built-in MCP Server for AI agents).
+  - **System, Media & Utilities (Zero Overlap with WinRust):** `Krokiet` (`Czkawka` Rust+Slint duplicate/similar media cleaner), `Sniffnet` (Rust Network Monitor), `rustic` (Rust encrypted backup), `ouch` (Rust `.tar.zst`/`.xz` archive CLI), `sendme` (Rust Iroh P2P transfer), `Espanso` (Text Expander), `PasteBar` (Clipboard Manager).
+  - **Dev, API & AI Agent Stack:** `Rio` (OLED GPU terminal + `JetBrainsMono Nerd Font`) + `Starship` on `PowerShell 7`, `eza`, `fd`, `ripgrep`, `bat`, `zoxide`, `Atuin`, `delta` (auto-wired into `.gitconfig`), `Yaak` (GUI API client), `xh` (HTTP CLI), `mise`, `uv`, `topgrade`, `CC-Switch` *(no extra code editor installed by default so AI IDE users on Antigravity/Cursor/OpenCode stay lean; opt-in to `Zed` via `-IncludeZed`)*.
 - **Deep AI & Telemetry Eradication:** Runs `zoicware/RemoveWindowsAI` (preserving Windows Defender & NPU), disables `CDP`/`CrossDeviceResume`/`WSearch`/`EdgeUpdate`, blocks fake `winrust.com` in `hosts`, sets encrypted **AdGuard DoH DNS**, enables **Developer Mode**, **LongPaths**, **HAGS**, **Balanced Power Plan**, and safe **MMCSS** latency tuning (`SystemResponsiveness = 0`, `GPU Priority = 8`) without compromising OS security.
-- **Browser & Automation Excellence:** Installs `Zen Browser` with enterprise `policies.json` (auto-installing `uBlock Origin` + `Bitwarden` + AdGuard DoH + Zero Telemetry) and `Helium Browser`, plus optional isolated `Playwright MCP` + `Patchright` + `Camoufox` stored off `C:`.
+- **Browser & Automation Excellence:** Installs `Zen Browser` with enterprise `policies.json` (auto-installing `uBlock Origin` + `Bitwarden` + AdGuard DoH + Zero Telemetry + native PDF reader), optional `-IncludeChromium` for `Helium Browser`, and optional `-IncludeAutomation` for isolated `Playwright MCP` + `Patchright` + `Camoufox` stored off `C:`.
 
 ---
 
@@ -63,7 +64,7 @@ Open **PowerShell as Administrator** inside the repository folder:
 # 2. Run the Full Pure-Rust Sovereign Transformation (Standard + Pure-Rust + Browsers)
 .\Invoke-SovereignSetup.ps1 -Profile Full
 
-# 3. Run Full + Developer Browser Automation Pack (Playwright MCP + Patchright + Camoufox)
+# 3. Run Full + Developer Browser Automation Pack (optional: -IncludeChromium for Helium, -IncludeZed for Zed)
 .\Invoke-SovereignSetup.ps1 -Profile Full -IncludeAutomation
 
 # 4. Gaming-Friendly Mode (preserves Xbox/GameBar services while optimizing everything else)
@@ -74,7 +75,7 @@ Open **PowerShell as Administrator** inside the repository folder:
 | Profile | What It Installs & Configures |
 | :--- | :--- |
 | `Minimal` | Safety Backups + OneDrive Rescue/Eradication + OS Repair + AI/Telemetry Purge + `WinRust` + `Zen Browser` |
-| `Full` *(Default)* | Everything in `Minimal` + Full 100% Pure-Rust Stack (`Argus`, `RustyFiles`, `rustyard`, `RBU`, `Krokiet`, `Sniffnet`, `rustic`, `ouch`, `sendme`, `Zed`, `Rio`, `Starship`, `Nushell`, `Yazi`, `Atuin`, `mise`, `delta`, `Hurl`, `ATAC`, `Yaak`, `xh`, `Espanso`, `PasteBar`, `CC-Switch`, `Helium`) |
+| `Full` *(Default)* | Everything in `Minimal` + Zero-Overlap 100% Pure-Rust Stack (`Altair App Store`, `Rustyard`, `Krokiet`, `Sniffnet`, `rustic`, `ouch`, `sendme`, `Rio`, `Starship`, `eza`, `fd`, `ripgrep`, `bat`, `zoxide`, `Atuin`, `mise`, `delta`, `Yaak`, `xh`, `uv`, `topgrade`, `Espanso`, `PasteBar`, `CC-Switch`) |
 | `Gaming` | Everything in `Full` while keeping Xbox/GameBar services intact for Game Pass / multiplayer games |
 
 ---

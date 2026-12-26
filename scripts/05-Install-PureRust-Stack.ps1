@@ -1,13 +1,18 @@
 ﻿<#
 .SYNOPSIS
-    Phase 4: Installs WinRust (latest official GitHub Release with SHA-256 verification + all 12 modules),
-    Plan B Smooth, the 100% Pure-Rust Sovereign Stack, Zen Browser (with auto policies.json) & Helium Browser,
+    Phase 4: Installs WinRust (WinRust-First absolute priority — SHA-256 verified),
+    Plan B Smooth standby file, the Zero-Overlap 100% Pure-Rust Sovereign Stack
+    (Dual Pure-Rust Stores: Altair App Store + Rustyard; no duplicate File Explorer,
+    Task Manager, Disk Analyzer, Photo Viewer, or Code Editor by default),
+    Zen Browser (with auto policies.json; optional Helium via -IncludeChromium, optional Zed via -IncludeZed),
     and optional isolated Browser Automation pack (Playwright MCP + Patchright + Camoufox) on Hub\DevCache.
 #>
 #Requires -RunAsAdministrator
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
     [switch]$IncludeAutomation,
+    [switch]$IncludeChromium,
+    [switch]$IncludeZed,
     [string]$HubRoot
 )
 
@@ -18,10 +23,15 @@ $ctx = Get-SovereignContext -PreferredHub $HubRoot
 $repoRoot = Split-Path -Path $PSScriptRoot -Parent
 Start-Transcript -Path (Join-Path $ctx.LogsDir "05-PureRustStack_$($ctx.DateStamp).log") -Force
 
-Write-Banner "PHASE 4: INSTALLING WINRUST + 100% PURE-RUST STACK & PRIVACY BROWSERS"
+Write-Banner "PHASE 4: WINRUST-FIRST ZERO-OVERLAP 100% PURE-RUST STACK"
 
 # ==============================================================================
-# 1. WINRUST LATEST OFFICIAL GITHUB RELEASE (SHA-256 VERIFIED) + ALL 12 MODULES
+# 1. WINRUST LATEST OFFICIAL GITHUB RELEASE (SHA-256 VERIFIED) — ABSOLUTE PRIORITY
+#    WinRust natively owns: Taskbar (topbar), Shell & File Explorer (rust-explorer),
+#    Instant NTFS Search (rust-search), Task Manager + rs-du (rtaskmgr-win32),
+#    Disk Usage Map (wiztree/WinRust Disk), Photo Viewer (photoview), Settings
+#    (rust-settings), Shortcuts (rust-shortcuts), Notepad/Calc/MediaPlayer/Regedit
+#    (wintools), Debloat & Purge. ZERO duplicate external replacements installed!
 # ==============================================================================
 Write-Output 'Fetching latest official HuhDept/WinRust release from GitHub...'
 $wrExe = Join-Path $ctx.InstallersDir 'WinRust.exe'
@@ -47,10 +57,10 @@ try {
         Add-MpPreference -ExclusionPath $ex -ErrorAction SilentlyContinue
     }
 
-    # Install core + rust-explorer + wintools + rust-explorer-app + debloat + purge (with timeout guards)
+    # Install core + rust-explorer + wintools + debloat + purge (omitting redundant rust-explorer-app)
     $wrBatches = @(
         @('install', 'all', 'rust-explorer', '--yes'),
-        @('install', 'wintools', 'rust-explorer-app', 'debloat', 'purge', '--yes')
+        @('install', 'wintools', 'debloat', 'purge', '--yes')
     )
     foreach ($bArgs in $wrBatches) {
         Write-Output "Running: WinRust.exe $($bArgs -join ' ')"
@@ -66,19 +76,19 @@ try {
     Write-Output "WinRust installation error: $($_.Exception.Message)"
 }
 
-# Download Plan B: fursonek/smooth (3 MB Pure-Rust shell fallback)
+# Save Plan B: fursonek/smooth (3 MB standby executable in Backups — NOT installed as a running app)
 try {
     $sm = Get-GitHubLatestAsset -Repo 'fursonek/smooth' -Pattern 'smooth\.exe$'
     if ($sm.Asset) {
         $smDir = Join-Path $ctx.BackupsDir 'PlanB_Smooth'
         New-Item -ItemType Directory -Path $smDir -Force | Out-Null
         Invoke-WebRequest -Uri $sm.Asset.browser_download_url -OutFile "$smDir\smooth.exe" -UseBasicParsing -TimeoutSec 60
-        Write-Output "Saved Plan B Smooth ($($sm.Tag)) to $smDir\smooth.exe"
+        Write-Output "Saved emergency standby Plan B Smooth ($($sm.Tag)) to $smDir\smooth.exe"
     }
 } catch { Write-Output "Plan B Smooth note: $($_.Exception.Message)" }
 
 # ==============================================================================
-# 2. PRIVACY BROWSERS: ZEN BROWSER (AUTO POLICIES) + HELIUM
+# 2. PRIMARY PRIVACY BROWSER & NATIVE PDF VIEWER: ZEN BROWSER (AUTO POLICIES)
 # ==============================================================================
 Write-Output 'Installing Zen Browser & deploying policies.json (uBlock Origin + Bitwarden + AdGuard DoH)...'
 winget install -e --id Zen-Team.Zen-Browser --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already' | Write-Output
@@ -86,35 +96,41 @@ $zenDist = 'C:\Program Files\Zen Browser\distribution'
 New-Item -ItemType Directory -Path $zenDist -Force | Out-Null
 Copy-Item -Path (Join-Path $repoRoot 'config\zen-policies.json') -Destination "$zenDist\policies.json" -Force
 
+if ($IncludeChromium) {
+    Write-Output 'Installing optional secondary Chromium privacy browser (Helium)...'
+    winget install -e --id ImputNet.Helium --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already' | Write-Output
+}
+
 if ($Profile -ne 'Minimal') {
     # ==========================================================================
-    # 3. 100% PURE-RUST WINGET STACK (MACHINE + USER PACKAGES)
+    # 3. ZERO-OVERLAP 100% PURE-RUST WINGET STACK (ONLY GAPS OUTSIDE WINRUST!)
+    #    No RustyFiles/Yazi (WinRust rust-explorer), no Argus/bottom (WinRust
+    #    rtaskmgr-win32), no WizTree/dua (WinRust Disk), no Oculante (WinRust
+    #    photoview), no Nushell (PowerShell 7 + Rio), no Zed by default (users
+    #    rely on Antigravity/AI IDE + WinRust Notepad; opt-in via -IncludeZed).
     # ==========================================================================
     $wingetPureRust = @(
-        'ImputNet.Helium',
-        'ZedIndustries.Zed',
-        'raphamorim.rio',
-        'DEVCOM.JetBrainsMonoNerdFont',
-        'Starship.Starship',
-        'sharkdp.fd',
-        'sharkdp.bat',
-        'BurntSushi.ripgrep.MSVC',
-        'sxyazi.yazi',
-        'Nushell.Nushell',
-        'ajeetdsouza.zoxide',
-        'Atuinsh.Atuin',
-        'eza-community.eza',
-        'ducaale.xh',
-        'dandavison.delta',
-        'jdx.mise',
-        'Clement.bottom',
-        'topgrade-rs.topgrade',
-        'astral-sh.uv',
-        'Yaak.app',
-        'qarmin.krokiet.vulkan',
-        'Espanso.Espanso',
-        'PasteBar.PasteBar'
+        'raphamorim.rio',                # GPU OLED Terminal (Pure Rust)
+        'DEVCOM.JetBrainsMonoNerdFont',  # Terminal Font
+        'Starship.Starship',             # Shell Prompt (Pure Rust)
+        'eza-community.eza',             # Modern ls (Pure Rust)
+        'sharkdp.fd',                    # Modern find (Pure Rust)
+        'BurntSushi.ripgrep.MSVC',       # Modern grep (Pure Rust)
+        'sharkdp.bat',                   # Modern cat (Pure Rust)
+        'ajeetdsouza.zoxide',            # Smart cd (Pure Rust)
+        'Atuinsh.Atuin',                 # Shell History DB (Pure Rust)
+        'dandavison.delta',              # Git Diff Pager (Pure Rust)
+        'ducaale.xh',                    # Fast HTTP CLI (Pure Rust)
+        'jdx.mise',                      # Runtime Version Manager (Pure Rust)
+        'astral-sh.uv',                  # Ultra-fast Python/Tool Manager (Pure Rust)
+        'topgrade-rs.topgrade',          # Unified One-Command Updater (Pure Rust)
+        'Yaak.app',                      # GUI API Client (Rust + Tauri)
+        'qarmin.krokiet.vulkan',         # Duplicate & Similar Media Cleaner (Pure Rust + Slint)
+        'Espanso.Espanso',               # System-Wide Text Expander (Pure Rust)
+        'PasteBar.PasteBar'              # Clipboard Manager (Rust + Tauri)
     )
+    if ($IncludeZed) { $wingetPureRust += 'ZedIndustries.Zed' }
+
     foreach ($pkg in $wingetPureRust) {
         Write-Output ">>> Installing $pkg ..."
         $out = winget install -e --id $pkg --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already installed|No applicable'
@@ -125,11 +141,55 @@ if ($Profile -ne 'Minimal') {
     }
 
     # ==========================================================================
-    # 4. PURE-RUST DIRECT GITHUB RELEASES (LATEST X64 BINARIES)
+    # 4. ZERO-OVERLAP PURE-RUST DIRECT GITHUB RELEASES (LATEST X64 BINARIES)
+    #    Dual Complementary Pure-Rust Stores:
+    #      - Altair App Store (Pure Rust + GPUI): All Windows apps (WinGet/Store/
+    #        Scoop/GitHub) + Clean Uninstall Quarantine & Orphan Cleanup (replaces RBU)
+    #      - Rustyard (Pure Rust + Iced): Rust-alternatives discovery (`oxidize`) + MCP Server
     # ==========================================================================
     $rustBin = $ctx.RustBinDir
 
-    # Sniffnet MSI (100% Rust Network Monitor)
+    # Altair App Store (Pure Rust + GPUI — SHA-256 verified against SHA256SUMS.txt)
+    try {
+        $altRel = Invoke-RestMethod -Uri 'https://api.github.com/repos/dcryptoniun/AltairAppStore/releases/latest' -Headers @{'User-Agent' = 'Sovereign-WinRust'} -TimeoutSec 20
+        $altZip = $altRel.assets | Where-Object { $_.name -match 'windows-x64-portable\.zip$' } | Select-Object -First 1
+        $altSha = $altRel.assets | Where-Object { $_.name -eq 'SHA256SUMS.txt' } | Select-Object -First 1
+        if ($altZip) {
+            $altDir = Join-Path $ctx.ToolsDir 'Altair'
+            New-Item -ItemType Directory -Path $altDir -Force | Out-Null
+            $zipFile = Join-Path $ctx.InstallersDir $altZip.name
+            Invoke-WebRequest -Uri $altZip.browser_download_url -OutFile $zipFile -UseBasicParsing -TimeoutSec 120
+            if ($altSha) {
+                $shaFile = Join-Path $ctx.InstallersDir 'Altair_SHA256SUMS.txt'
+                Invoke-WebRequest -Uri $altSha.browser_download_url -OutFile $shaFile -UseBasicParsing -TimeoutSec 30
+                $actual = (Get-FileHash $zipFile -Algorithm SHA256).Hash.ToLower()
+                if ((Get-Content $shaFile -Raw).ToLower() -notmatch $actual) {
+                    throw "SECURITY ABORT: Altair App Store SHA-256 mismatch!"
+                }
+            }
+            Expand-Archive -Path $zipFile -DestinationPath $altDir -Force
+            $exe = Get-ChildItem $altDir -Filter '*altair*.exe' -Recurse | Where-Object { $_.Name -notmatch 'elevator' } | Select-Object -First 1
+            if ($exe) { New-StartMenuShortcut -UserProfile $ctx.UserProfile -ShortcutName 'Altair App Store (Rust+GPUI)' -TargetPath $exe.FullName }
+            Write-Output "Installed Altair App Store $($altRel.tag_name) -> $altDir"
+        }
+    } catch { Write-Output "Altair App Store note: $($_.Exception.Message)" }
+
+    # Rustyard (Pure Rust + Iced — Rust App Discovery, `oxidize` & MCP Server)
+    try {
+        $ry = Get-GitHubLatestAsset -Repo 'rustyardorg/rustyard' -Pattern 'rustyard-v.*x86_64-pc-windows-msvc\.zip$'
+        if ($ry.Asset) {
+            $ryDir = Join-Path $ctx.ToolsDir 'Rustyard'
+            New-Item -ItemType Directory -Path $ryDir -Force | Out-Null
+            $zip = Join-Path $ctx.InstallersDir $ry.Asset.name
+            Invoke-WebRequest -Uri $ry.Asset.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 120
+            Expand-Archive -Path $zip -DestinationPath $ryDir -Force
+            $exe = Get-ChildItem $ryDir -Filter 'rustyard.exe' -Recurse | Select-Object -First 1
+            if ($exe) { New-StartMenuShortcut -UserProfile $ctx.UserProfile -ShortcutName 'Rustyard (Rust Discovery & MCP)' -TargetPath $exe.FullName }
+            Write-Output "Installed Rustyard $($ry.Tag)"
+        }
+    } catch { Write-Output "Rustyard note: $($_.Exception.Message)" }
+
+    # Sniffnet MSI (100% Pure Rust Network Monitor)
     try {
         $sn = Get-GitHubLatestAsset -Repo 'GyulyVGC/sniffnet' -Pattern 'Windows_x64\.msi$'
         if ($sn.Asset) {
@@ -139,30 +199,6 @@ if ($Profile -ne 'Minimal') {
             Write-Output "Installed Sniffnet $($sn.Tag)"
         }
     } catch { Write-Output "Sniffnet note: $($_.Exception.Message)" }
-
-    # Argus Portable (Rust + GPUI Task Manager + MCP)
-    try {
-        $ag = Get-GitHubLatestAsset -Repo 'Ray-lea/Argus' -Pattern '_x64\.exe$'
-        if ($ag.Asset) {
-            $agDir = Join-Path $ctx.ToolsDir 'Argus'
-            New-Item -ItemType Directory -Path $agDir -Force | Out-Null
-            Invoke-WebRequest -Uri $ag.Asset.browser_download_url -OutFile "$agDir\Argus.exe" -UseBasicParsing -TimeoutSec 120
-            New-StartMenuShortcut -UserProfile $ctx.UserProfile -ShortcutName 'Argus Task Manager' -TargetPath "$agDir\Argus.exe"
-            Write-Output "Installed Argus $($ag.Tag) -> $agDir\Argus.exe"
-        }
-    } catch { Write-Output "Argus note: $($_.Exception.Message)" }
-
-    # RustyFiles x64 (Rust + GPUI Dual-Pane Explorer + QuickLook)
-    try {
-        $rf = Get-GitHubLatestAsset -Repo 'gelenmedya/rustyfiles' -Pattern 'win-Setup\.exe$'
-        if ($rf.Asset) {
-            $exe = Join-Path $ctx.InstallersDir $rf.Asset.name
-            Invoke-WebRequest -Uri $rf.Asset.browser_download_url -OutFile $exe -UseBasicParsing -TimeoutSec 120
-            $rfp = Start-Process -FilePath $exe -ArgumentList '/S' -PassThru
-            $w = 0; while (-not $rfp.HasExited -and $w -lt 45) { Start-Sleep 1; $w++ }
-            Write-Output "Installed RustyFiles $($rf.Tag)"
-        }
-    } catch { Write-Output "RustyFiles note: $($_.Exception.Message)" }
 
     # CC-Switch MSI (Rust + Tauri AI Agent & OpenCode/OpenRouter Manager)
     try {
@@ -175,43 +211,12 @@ if ($Profile -ne 'Minimal') {
         }
     } catch { Write-Output "CC-Switch note: $($_.Exception.Message)" }
 
-    # Rustyard (100% Rust App Store replacing UniGetUI)
-    try {
-        $ry = Get-GitHubLatestAsset -Repo 'rustyardorg/rustyard' -Pattern 'rustyard-v.*x86_64-pc-windows-msvc\.zip$'
-        if ($ry.Asset) {
-            $ryDir = Join-Path $ctx.ToolsDir 'Rustyard'
-            New-Item -ItemType Directory -Path $ryDir -Force | Out-Null
-            $zip = Join-Path $ctx.InstallersDir $ry.Asset.name
-            Invoke-WebRequest -Uri $ry.Asset.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 120
-            Expand-Archive -Path $zip -DestinationPath $ryDir -Force
-            $exe = Get-ChildItem $ryDir -Filter 'rustyard.exe' -Recurse | Select-Object -First 1
-            if ($exe) { New-StartMenuShortcut -UserProfile $ctx.UserProfile -ShortcutName 'Rustyard (Rust App Store)' -TargetPath $exe.FullName }
-            Write-Output "Installed Rustyard $($ry.Tag)"
-        }
-    } catch { Write-Output "Rustyard note: $($_.Exception.Message)" }
-
-    # RBU (100% Rust Bulk Uninstaller replacing BCUninstaller)
-    try {
-        $rbu = Get-GitHubLatestAsset -Repo '5wi5wi/RBU-Rust-Bulk-Uninstaller' -Pattern 'x86_64-pc-windows-msvc\.zip$'
-        if ($rbu.Asset) {
-            $rbuDir = Join-Path $ctx.ToolsDir 'RBU'
-            New-Item -ItemType Directory -Path $rbuDir -Force | Out-Null
-            $zip = Join-Path $ctx.InstallersDir $rbu.Asset.name
-            Invoke-WebRequest -Uri $rbu.Asset.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 120
-            Expand-Archive -Path $zip -DestinationPath $rbuDir -Force
-            $exe = Get-ChildItem $rbuDir -Filter '*.exe' -Recurse | Select-Object -First 1
-            if ($exe) { New-StartMenuShortcut -UserProfile $ctx.UserProfile -ShortcutName 'RBU (Rust Bulk Uninstaller)' -TargetPath $exe.FullName }
-            Write-Output "Installed RBU $($rbu.Tag)"
-        }
-    } catch { Write-Output "RBU note: $($_.Exception.Message)" }
-
-    # Single-folder Pure-Rust CLI binaries -> Hub\Tools\RustBin
+    # Zero-Overlap Single-Folder Pure-Rust CLI Binaries -> Hub\Tools\RustBin
+    # rustic (Encrypted Backup), ouch (Tar/Zst/Xz Archives), sendme (Iroh P2P Transfer)
     $cliZips = @(
-        @{Repo='rustic-rs/rustic';      Pat='x86_64-pc-windows-msvc\.tar\.gz$'; Tar=$true},
-        @{Repo='ouch-org/ouch';         Pat='x86_64-pc-windows-msvc\.zip$';     Tar=$false},
-        @{Repo='n0-computer/sendme';    Pat='windows-x86_64\.zip$';             Tar=$false},
-        @{Repo='Orange-OpenSource/hurl';Pat='x86_64-pc-windows-msvc\.zip$';     Tar=$false},
-        @{Repo='Julien-cpsn/ATAC';      Pat='x86_64-pc-windows-msvc\.zip$';     Tar=$false}
+        @{Repo='rustic-rs/rustic';   Pat='x86_64-pc-windows-msvc\.tar\.gz$'; Tar=$true},
+        @{Repo='ouch-org/ouch';      Pat='x86_64-pc-windows-msvc\.zip$';     Tar=$false},
+        @{Repo='n0-computer/sendme'; Pat='windows-x86_64\.zip$';             Tar=$false}
     )
     foreach ($c in $cliZips) {
         try {

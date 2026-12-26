@@ -20,10 +20,10 @@
 # 1. فحص الجهاز فقط وإخراج تقرير عربي كامل (بدون أي تعديل)
 .\Invoke-SovereignSetup.ps1 -AuditOnly
 
-# 2. التنفيذ الكامل (النظام + WinRust + الترسانة النقية بـ Rust + المتصفحات)
+# 2. التنفيذ الكامل (WinRust أولاً + المتجرين Altair وRustyard + أدوات Pure-Rust بدون أي تكرار + Zen Browser)
 .\Invoke-SovereignSetup.ps1 -Profile Full
 
-# 3. التنفيذ الكامل + حزمة أتمتة المتصفح للمطورين (Playwright MCP + Patchright + Camoufox)
+# 3. التنفيذ الكامل + حزمة أتمتة المتصفح (خيارات إضافية: -IncludeChromium لـ Helium و -IncludeZed لـ Zed)
 .\Invoke-SovereignSetup.ps1 -Profile Full -IncludeAutomation
 
 # 4. وضع الألعاب (يحافظ على خدمات Xbox/GameBar مع تسريع كل شيء آخر)

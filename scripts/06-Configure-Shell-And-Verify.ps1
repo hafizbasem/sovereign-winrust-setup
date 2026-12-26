@@ -24,7 +24,7 @@ Copy-Item -Path (Join-Path $repoRoot 'config\topgrade.toml') -Destination "$up\.
 Copy-Item -Path (Join-Path $repoRoot 'config\rio-config.toml') -Destination "$up\AppData\Local\rio\config.toml" -Force
 Copy-Item -Path (Join-Path $repoRoot 'config\espanso-starter.yml') -Destination "$up\AppData\Roaming\espanso\match\sovereign_starter.yml" -Force
 
-# 2. Wire PowerShell 7 Profile
+# 2. Wire PowerShell 7 Profile (WinRust-First, Zero-Overlap Pure-Rust CLI)
 $ps7Profile = @"
 # Sovereign-WinRust Pure-Rust PowerShell 7 Profile
 `$env:STARSHIP_CONFIG = "$up\.config\starship.toml"
@@ -36,15 +36,6 @@ if (Get-Command eza      -ErrorAction SilentlyContinue) {
     function ls { eza --icons --group-directories-first @args }
     function ll { eza -lah --icons --git --group-directories-first @args }
     function lt { eza --tree --level=2 --icons @args }
-}
-if (Get-Command yazi -ErrorAction SilentlyContinue) {
-    function y {
-        `$tmp = [System.IO.Path]::GetTempFileName()
-        yazi @args --cwd-file="`$tmp"
-        `$cwd = Get-Content -Path `$tmp -Encoding UTF8
-        if (-not [String]::IsNullOrEmpty(`$cwd) -and `$cwd -ne `$PWD.Path) { Set-Location -LiteralPath `$cwd }
-        Remove-Item -Path `$tmp -ErrorAction SilentlyContinue
-    }
 }
 if (Get-Command xh -ErrorAction SilentlyContinue) { Set-Alias -Name http -Value xh }
 "@
@@ -66,9 +57,11 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 $envKey = "$($ctx.UserRegRoot)\Environment"
 $curPath = (Get-ItemProperty -Path $envKey -Name 'Path' -ErrorAction SilentlyContinue).Path
 $parts = @($curPath -split ';' | Where-Object { $_ -and $_.Trim() -ne '' })
-$ryExe = Get-ChildItem (Join-Path $ctx.ToolsDir 'Rustyard') -Filter 'rustyard.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-$addDirs = @($ctx.RustBinDir, (Join-Path $ctx.ToolsDir 'RBU'), "$up\.local\bin")
-if ($ryExe) { $addDirs += $ryExe.DirectoryName }
+$ryExe  = Get-ChildItem (Join-Path $ctx.ToolsDir 'Rustyard') -Filter 'rustyard.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+$altExe = Get-ChildItem (Join-Path $ctx.ToolsDir 'Altair') -Filter '*altair*.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'elevator' } | Select-Object -First 1
+$addDirs = @($ctx.RustBinDir, "$up\.local\bin")
+if ($ryExe)  { $addDirs += $ryExe.DirectoryName }
+if ($altExe) { $addDirs += $altExe.DirectoryName }
 foreach ($ad in $addDirs) {
     if ((Test-Path $ad) -and ($parts -notcontains $ad)) { $parts += $ad }
 }

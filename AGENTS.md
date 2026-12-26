@@ -5,7 +5,7 @@
 ## 1. Mission & Language Rules
 - **Repository Language:** English (code, comments, git commits, docs).
 - **User Communication Language:** **Arabic (العربية)** — ALWAYS present the machine audit, tailored plan, progress updates, and final Before/After verification report to the user in clear, concise **Arabic**.
-- **Core Goal:** Transform ANY Windows 10/11 laptop or desktop into an ultra-clean, zero-bloat, **100% Pure-Rust Sovereign Workstation** (`WinRust` + Pure-Rust stack + `Zen Browser` + `Helium`) **without formatting**, **without losing any personal files or OneDrive-redirected files**, and **without losing browser/WhatsApp Web sessions**.
+- **Core Goal:** Transform ANY Windows 10/11 laptop or desktop into an ultra-clean, zero-bloat, **WinRust-First, Zero-Overlap 100% Pure-Rust Sovereign Workstation** (`WinRust` + Zero-Duplicate Pure-Rust stack + `Zen Browser`) **without formatting**, **without losing any personal files or OneDrive-redirected files**, and **without losing browser/WhatsApp Web sessions**.
 
 ---
 
@@ -51,17 +51,19 @@ Whenever a user drops this repository into you and asks to clean, optimize, or t
     - If `Manufacturer -match 'LENOVO'`: downloads `BartoszCichecki/LenovoLegionToolkit` portable into `<Hub>\Tools\LenovoLegionToolkit`.
   - Configures `Balanced` power plan (optimal for modern Intel Thread Director / AMD Ryzen), `HAGS = 2`, `Developer Mode = 1`, `LongPathsEnabled = 1`, NTFS speed (`disablelastaccess = 1`, `disable8dot3 = 1`), safe `MMCSS` (`SystemResponsiveness = 0`, `GPU Priority = 8`, `High`), encrypted **AdGuard DoH DNS** (`94.140.14.14` / `94.140.15.15`) on active adapters, and creates **Restore Point 02 (Pre-WinRust)**.
 
-### Phase 4: 100% Pure-Rust Stack + WinRust + Privacy Browsers
+### Phase 4: WinRust-First, Zero-Overlap 100% Pure-Rust Stack + Zen Browser
 - Run `.\scripts\05-Install-PureRust-Stack.ps1` elevated (plus user-scope pass):
-  - **ONLY Pure-Rust tools** — NEVER install Electron (`Twinkle Tray`), heavy C#/.NET (`UniGetUI`, `DevToys`, `BCUninstaller`), JVM (`AB Download Manager`), Python (`BleachBit`, `mitmproxy`), or Go (`restic`, `Syncthing`) bloat!
-  - Downloads latest official **`HuhDept/WinRust`** from GitHub Releases, verifies SHA-256 against `manifest.txt`, adds targeted Defender exclusions for official WinRust install paths, installs ALL 12 components (`all`, `rust-explorer`, `rust-explorer-app`, `wintools`, `debloat`, `purge`), disables `WSearch`, and downloads **`fursonek/smooth`** as Plan B.
-  - Installs full Pure-Rust suite: `Argus`, `RustyFiles`, `rustyard`, `RBU`, `Krokiet`, `Sniffnet`, `rustic`, `ouch`, `sendme`, `Hurl`, `ATAC`, `Yaak`, `xh`, `Zed`, `Rio`, `Starship`, `Nushell`, `Yazi`, `Atuin`, `mise`, `delta`, `eza`, `fd`, `zoxide`, `ripgrep`, `bat`, `bottom`, `topgrade`, `uv`, `Espanso`, `PasteBar`, `CC-Switch`, and `JetBrainsMono Nerd Font`.
-  - Installs **`Zen Browser`** + deploys `distribution\policies.json` (auto-installing `uBlock Origin` + `Bitwarden` + AdGuard DoH + Zero Telemetry) and **`Helium Browser`**.
+  - **STRICT RULE — WinRust-First & Zero Duplicates:**
+    - Anything bundled with `WinRust` (`rust-explorer`, `rtaskmgr-win32`, `rust-search`, `topbar`, `wiztree`/WinRust Disk, `photoview`, `rust-settings`, `rust-shortcuts`, `wintools`) takes absolute priority — NEVER install duplicate file managers (`RustyFiles`, `Yazi`), duplicate task managers (`Argus`, `bottom`), duplicate disk maps (`WizTree` Delphi, `dua`, `dust`), duplicate photo viewers (`Oculante`), duplicate shells (`Nushell`), duplicate uninstallers (`RBU`, `BCUninstaller` — covered by `Altair App Store`), duplicate HTTP clients (`ATAC`, `Hurl`), or extra code editors (`Zed` — opt-in only via `-IncludeZed` since users already use Antigravity/AI IDEs + WinRust Notepad).
+    - **ONLY Pure-Rust tools** — NEVER install Electron (`Twinkle Tray`), heavy C#/.NET (`UniGetUI`, `DevToys`, `BCUninstaller`), JVM (`AB Download Manager`), Python (`BleachBit`, `mitmproxy`), or Go (`restic`, `Syncthing`) bloat!
+  - Downloads latest official **`HuhDept/WinRust`** from GitHub Releases, verifies SHA-256 against `manifest.txt`, adds targeted Defender exclusions for official WinRust install paths, installs core + `rust-explorer` + `wintools` + `debloat` + `purge`, disables `WSearch`, and saves **`fursonek/smooth`** strictly as an emergency standby file in `<Hub>\Backups\PlanB_Smooth`.
+  - Installs the Zero-Overlap Pure-Rust suite (Dual Complementary Stores + 1 tool per remaining gap): **`Altair App Store`** (all Windows apps + Clean Uninstall Quarantine & Orphan Cleanup, SHA-256 verified), **`Rustyard`** (Rust discovery `oxidize` + MCP Server), `Krokiet`, `Sniffnet`, `rustic`, `ouch`, `sendme`, `Rio` + `Starship` + `JetBrainsMono Nerd Font`, `eza`, `fd`, `ripgrep`, `bat`, `zoxide`, `Atuin`, `delta`, `Yaak`, `xh`, `mise`, `uv`, `topgrade`, `Espanso`, `PasteBar`, and `CC-Switch`.
+  - Installs **`Zen Browser`** + deploys `distribution\policies.json` (auto-installing `uBlock Origin` + `Bitwarden` + AdGuard DoH + Zero Telemetry + native PDF reader). Only install `Helium Browser` if `-IncludeChromium` is requested, and `Zed` only if `-IncludeZed` is requested.
   - If `-IncludeAutomation` is set: redirects `PLAYWRIGHT_BROWSERS_PATH`, `UV_CACHE_DIR`, `npm_config_cache`, `CARGO_HOME`, and `CAMOUFOX_CACHE_DIR` to `<Hub>\DevCache` and installs `@playwright/mcp`, `patchright` (with Chromium), and `camoufox`.
 
 ### Phase 5: Shell Wiring, Final Restore Point & Arabic Before/After Audit
 - Run `.\scripts\06-Configure-Shell-And-Verify.ps1`:
-  - Wires `PowerShell 7` `$PROFILE` (`Starship`, `zoxide`, `eza`, `yazi`, `xh`, `mise`), `Rio` OLED config, `Git Delta`, `Espanso` Arabic/API snippets, `topgrade.toml`, and clean `User PATH`.
+  - Wires `PowerShell 7` `$PROFILE` (`Starship`, `zoxide`, `eza`, `xh`, `mise`), `Rio` OLED config, `Git Delta`, `Espanso` starter snippets, `topgrade.toml`, and clean `User PATH`.
   - Creates **Restore Point 03 (Final Sovereign)**.
   - Generates a **Before vs After Arabic Verification Report** comparing RAM, `C:` free space, `OneDrive/AI` count (`0`), active `WinRust` components, and all installed Rust binaries.
   - Instructs the user in Arabic to perform **one clean restart**, and reminds them of `.\scripts\99-Emergency-Rollback.ps1`.

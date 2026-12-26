@@ -15,6 +15,8 @@ param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
     [switch]$AuditOnly,
     [switch]$IncludeAutomation,
+    [switch]$IncludeChromium,
+    [switch]$IncludeZed,
     [switch]$SkipDISM,
     [string]$HubRoot
 )
@@ -43,6 +45,8 @@ if (-not $ctx.IsAdmin) {
     }
     $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-HubRoot', $ctx.HubRoot)
     if ($IncludeAutomation) { $passArgs += '-IncludeAutomation' }
+    if ($IncludeChromium)   { $passArgs += '-IncludeChromium' }
+    if ($IncludeZed)        { $passArgs += '-IncludeZed' }
     if ($SkipDISM)          { $passArgs += '-SkipDISM' }
 
     if (Get-Command gsudo -ErrorAction SilentlyContinue) {
@@ -64,6 +68,8 @@ if ($SkipDISM) { $p3Args['SkipDISM'] = $true }
 
 $p4Args = @{ Profile = $Profile; HubRoot = $ctx.HubRoot }
 if ($IncludeAutomation) { $p4Args['IncludeAutomation'] = $true }
+if ($IncludeChromium)   { $p4Args['IncludeChromium']   = $true }
+if ($IncludeZed)        { $p4Args['IncludeZed']        = $true }
 & (Join-Path $scriptsDir '05-Install-PureRust-Stack.ps1') @p4Args
 
 & (Join-Path $scriptsDir '06-Configure-Shell-And-Verify.ps1') -HubRoot $ctx.HubRoot
