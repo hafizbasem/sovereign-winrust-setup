@@ -1,0 +1,77 @@
+# Autonomous AI Agent Playbook — Sovereign-WinRust
+
+> **Mandatory Operating Protocol for ALL AI Coding Agents** (`Antigravity`, `OpenCode`, `Claude Code`, `Codex`, `Cursor`, `Windsurf`, `Gemini CLI`).
+
+## 1. Mission & Language Rules
+- **Repository Language:** English (code, comments, git commits, docs).
+- **User Communication Language:** **Arabic (العربية)** — ALWAYS present the machine audit, tailored plan, progress updates, and final Before/After verification report to the user in clear, concise **Arabic**.
+- **Core Goal:** Transform ANY Windows 10/11 laptop or desktop into an ultra-clean, zero-bloat, **100% Pure-Rust Sovereign Workstation** (`WinRust` + Pure-Rust stack + `Zen Browser` + `Helium`) **without formatting**, **without losing any personal files or OneDrive-redirected files**, and **without losing browser/WhatsApp Web sessions**.
+
+---
+
+## 2. Strict Autonomous Execution Sequence
+
+Whenever a user drops this repository into you and asks to clean, optimize, or transform their laptop, follow these exact phases in order:
+
+### Phase 0: Mandatory Pre-Flight Forensic Audit (Read-Only)
+1. Run `.\scripts\01-Audit-Machine.ps1` (no Admin required for initial audit).
+2. Read the generated `machine-profile.json` and `Arabic_Audit_Report.md` (path printed by the script).
+3. **Present a concise Arabic diagnostic summary to the user** covering:
+   - Hardware (Manufacturer/Model, CPU, GPU, RAM total/free, Disks `C:`/`D:` free space, Windows version/build).
+   - Detected RAM hogs & OEM bloat (e.g., `Huawei PC Manager`, `ASUS Armoury Crate`, `Lenovo Vantage`, `OneDrive`, `msedgewebview2`, `SearchHost`, `CrossDeviceResume`).
+   - Detected OneDrive folder redirection (`Desktop`/`Documents`/`Pictures` file counts) and detected browser profiles (Chrome/Edge/Brave/Firefox).
+   - Recommended profile (`Full`, `Full + Automation`, or `Gaming`) and OEM strategy (e.g., Huawei → verify `HwChargeCli` on BIOS before removing PC Manager; ASUS → `G-Helper`; Lenovo → `LenovoLegionToolkit`).
+4. **If the user already explicitly asked you to run everything autonomously without interruption**, proceed straight to Phase 1 using the safest intelligent defaults (`-Profile Full`, preserving `Logi`/`Apple`/personal apps unless explicitly requested). Otherwise, confirm the plan briefly in Arabic first.
+
+### Phase 1: Elevation & Zero-Loss Safety Shield
+- Ensure `gsudo` is available (install via `winget install -e --id gerardog.gsudo --silent` if missing) or run PowerShell elevated as Administrator.
+- Run `.\scripts\02-Backup-And-Safety.ps1` elevated:
+  - Auto-selects the best backup hub (largest secondary NTFS drive with >=20 GB free, e.g. `D:\SovereignHub`, otherwise `C:\SovereignHub`).
+  - Enables System Protection on `C:` (10% shadow storage) and creates **Restore Point 01**.
+  - Exports `Winlogon`, `Image File Execution Options (IFEO)`, and `Startup` registry hives.
+  - Backs up ALL detected Chromium/Firefox browser profiles (excluding disposable cache folders, preserving 100% of IndexedDB/WhatsApp Web sessions/cookies/extensions!) and exports `winget` apps.
+  - **HARD RULE:** NEVER uninstall the user's existing Chrome/Edge/Firefox browser! Keep it intact alongside the new `Zen Browser`.
+
+### Phase 2: Zero-Loss OneDrive Rescue & Root Eradication
+- Run `.\scripts\03-Rescue-And-Eradicate-OneDrive.ps1` elevated:
+  - Stops `OneDrive*` processes.
+  - Safely moves ALL files out of `%USERPROFILE%\OneDrive\{Desktop,Documents,Pictures,Music,Videos,Attachments}` to local `%USERPROFILE%\{Desktop,Documents,Pictures,Music,Videos}` with zero overwrite loss.
+  - Repoints `User Shell Folders` and `Shell Folders` registry values to local paths.
+  - **SAFETY GATE:** Verifies `0` real user files remain inside `%USERPROFILE%\OneDrive` before deleting the folder.
+  - Uninstalls `OneDriveSetup.exe`, removes `Microsoft.OneDriveSync`, wipes `OneDriveSetup` from `HKU\S-1-5-19`, `HKU\S-1-5-20`, and `C:\Users\Default\NTUSER.DAT`, disables all `OneDrive*` scheduled tasks, and enforces permanent GPO block (`DisableFileSyncNGSC = 1`).
+
+### Phase 3: OS Repair, Deep AI/Telemetry Purge, OEM Cutover & Kernel/DNS Tuning
+- Run `.\scripts\04-Core-Repair-Debloat-AI-Purge.ps1` elevated:
+  - Runs `DISM /RestoreHealth`, `sfc /scannow`, `DISM /StartComponentCleanup`, and cleans `SoftwareDistribution\Download` & `Temp`.
+  - Runs **`zoicware/RemoveWindowsAI`** (`-nonInteractive -backupMode`) using safe AI-stripping options while **STRICTLY KEEPING Windows Defender (`DisableDefenderAI` excluded) and NPU hardware (`DisableNPUDevice` excluded)**.
+  - Disables `CDPSvc`, `CDPUserSvc*`, `DiagTrack`, `dmwappushservice`, `MapsBroker`, `RetailDemo`, `SysMain`, `edgeupdate`, `edgeupdatem` (keeps `Edge WebView2 Runtime`!), disables telemetry/Xbox scheduled tasks (unless `-Profile Gaming`), and blocks `winrust.com` in `hosts`.
+  - **Dynamic OEM Handling:**
+    - If `Manufacturer -match 'HUAWEI'`: downloads `Castaman/HwCharge`, tests `HwChargeCli.exe set 75 80` on the live BIOS; **ONLY if exit code == 0**, registers `SYSTEM` scheduled task `HwCharge-BatteryLimit-80` and removes `Huawei PC Manager` while preserving `HW_OSDServer`, `HWDisplayService`, `HWVEAudioService`, `LCD_Service`, and `HuaweiThpService`.
+    - If `Manufacturer -match 'ASUS'`: downloads `seerge/g-helper` portable into `<Hub>\Tools\G-Helper`.
+    - If `Manufacturer -match 'LENOVO'`: downloads `BartoszCichecki/LenovoLegionToolkit` portable into `<Hub>\Tools\LenovoLegionToolkit`.
+  - Configures `Balanced` power plan (optimal for modern Intel Thread Director / AMD Ryzen), `HAGS = 2`, `Developer Mode = 1`, `LongPathsEnabled = 1`, NTFS speed (`disablelastaccess = 1`, `disable8dot3 = 1`), safe `MMCSS` (`SystemResponsiveness = 0`, `GPU Priority = 8`, `High`), encrypted **AdGuard DoH DNS** (`94.140.14.14` / `94.140.15.15`) on active adapters, and creates **Restore Point 02 (Pre-WinRust)**.
+
+### Phase 4: 100% Pure-Rust Stack + WinRust + Privacy Browsers
+- Run `.\scripts\05-Install-PureRust-Stack.ps1` elevated (plus user-scope pass):
+  - **ONLY Pure-Rust tools** — NEVER install Electron (`Twinkle Tray`), heavy C#/.NET (`UniGetUI`, `DevToys`, `BCUninstaller`), JVM (`AB Download Manager`), Python (`BleachBit`, `mitmproxy`), or Go (`restic`, `Syncthing`) bloat!
+  - Downloads latest official **`HuhDept/WinRust`** from GitHub Releases, verifies SHA-256 against `manifest.txt`, adds targeted Defender exclusions for official WinRust install paths, installs ALL 12 components (`all`, `rust-explorer`, `rust-explorer-app`, `wintools`, `debloat`, `purge`), disables `WSearch`, and downloads **`fursonek/smooth`** as Plan B.
+  - Installs full Pure-Rust suite: `Argus`, `RustyFiles`, `rustyard`, `RBU`, `Krokiet`, `Sniffnet`, `rustic`, `ouch`, `sendme`, `Hurl`, `ATAC`, `Yaak`, `xh`, `Zed`, `Rio`, `Starship`, `Nushell`, `Yazi`, `Atuin`, `mise`, `delta`, `eza`, `fd`, `zoxide`, `ripgrep`, `bat`, `bottom`, `topgrade`, `uv`, `Espanso`, `PasteBar`, `CC-Switch`, and `JetBrainsMono Nerd Font`.
+  - Installs **`Zen Browser`** + deploys `distribution\policies.json` (auto-installing `uBlock Origin` + `Bitwarden` + AdGuard DoH + Zero Telemetry) and **`Helium Browser`**.
+  - If `-IncludeAutomation` is set: redirects `PLAYWRIGHT_BROWSERS_PATH`, `UV_CACHE_DIR`, `npm_config_cache`, `CARGO_HOME`, and `CAMOUFOX_CACHE_DIR` to `<Hub>\DevCache` and installs `@playwright/mcp`, `patchright` (with Chromium), and `camoufox`.
+
+### Phase 5: Shell Wiring, Final Restore Point & Arabic Before/After Audit
+- Run `.\scripts\06-Configure-Shell-And-Verify.ps1`:
+  - Wires `PowerShell 7` `$PROFILE` (`Starship`, `zoxide`, `eza`, `yazi`, `xh`, `mise`), `Rio` OLED config, `Git Delta`, `Espanso` Arabic/API snippets, `topgrade.toml`, and clean `User PATH`.
+  - Creates **Restore Point 03 (Final Sovereign)**.
+  - Generates a **Before vs After Arabic Verification Report** comparing RAM, `C:` free space, `OneDrive/AI` count (`0`), active `WinRust` components, and all installed Rust binaries.
+  - Instructs the user in Arabic to perform **one clean restart**, and reminds them of `.\scripts\99-Emergency-Rollback.ps1`.
+
+---
+
+## 3. Non-Negotiable Safety Guardrails for Agents
+1. **NEVER** download `WinRust` from `winrust.com` or any mirror — ONLY `github.com/HuhDept/WinRust/releases`.
+2. **NEVER** disable Windows Defender real-time protection, UAC, SmartScreen, or CPU mitigations.
+3. **NEVER** delete `C:\Users\<user>\OneDrive` until file migration succeeds with `0` real user files remaining.
+4. **NEVER** uninstall the user's original Chrome/Edge/Firefox browser or delete personal documents/projects.
+5. **NEVER** hardcode local usernames, SIDs, or drive letter `D:` — ALWAYS use `scripts/00-Common.ps1` dynamic discovery.
+6. **ALWAYS** verify script exit codes and inspect logs in `<Hub>\Logs\` before claiming completion.

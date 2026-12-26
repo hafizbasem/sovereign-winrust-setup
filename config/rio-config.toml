@@ -1,0 +1,20 @@
+performance = "High"
+renderer = { backend = "Automatic", disable-unfocused-render = false }
+
+[shell]
+program = "pwsh.exe"
+args = ["-NoLogo"]
+
+[fonts]
+size = 12
+family = "JetBrainsMono Nerd Font"
+
+[window]
+opacity = 0.96
+blur = true
+decorations = "Enabled"
+
+[colors]
+background = "#000000"
+foreground = "#ECEFF4"
+cursor = "#88C0D0"

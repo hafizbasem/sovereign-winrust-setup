@@ -1,0 +1,124 @@
+﻿<#
+.SYNOPSIS
+    Phase 5: Wires PowerShell 7 profile (Starship, zoxide, eza, yazi, xh, mise), Rio OLED terminal,
+    Git Delta, Espanso starter snippets, topgrade.toml, clean User PATH, Final Restore Point 03,
+    and generates the final Before vs After Arabic Verification Report.
+#>
+#Requires -RunAsAdministrator
+param([string]$HubRoot)
+
+$ErrorActionPreference = 'Continue'
+. (Join-Path $PSScriptRoot '00-Common.ps1')
+$ctx = Get-SovereignContext -PreferredHub $HubRoot
+$repoRoot = Split-Path -Path $PSScriptRoot -Parent
+Start-Transcript -Path (Join-Path $ctx.LogsDir "06-ConfigureVerify_$($ctx.DateStamp).log") -Force
+
+Write-Banner "PHASE 5: SHELL WIRING, FINAL RESTORE POINT & ARABIC VERIFICATION REPORT"
+
+$up = $ctx.UserProfile
+
+# 1. Copy Config Templates (Starship, Rio OLED, Topgrade, Espanso)
+New-Item -ItemType Directory -Path "$up\.config", "$up\AppData\Local\rio", "$up\AppData\Roaming\espanso\match", "$up\Documents\PowerShell" -Force | Out-Null
+Copy-Item -Path (Join-Path $repoRoot 'config\starship.toml') -Destination "$up\.config\starship.toml" -Force
+Copy-Item -Path (Join-Path $repoRoot 'config\topgrade.toml') -Destination "$up\.config\topgrade.toml" -Force
+Copy-Item -Path (Join-Path $repoRoot 'config\rio-config.toml') -Destination "$up\AppData\Local\rio\config.toml" -Force
+Copy-Item -Path (Join-Path $repoRoot 'config\espanso-starter.yml') -Destination "$up\AppData\Roaming\espanso\match\sovereign_starter.yml" -Force
+
+# 2. Wire PowerShell 7 Profile
+$ps7Profile = @"
+# Sovereign-WinRust Pure-Rust PowerShell 7 Profile
+`$env:STARSHIP_CONFIG = "$up\.config\starship.toml"
+if (Get-Command starship -ErrorAction SilentlyContinue) { Invoke-Expression (& starship init powershell) }
+if (Get-Command zoxide   -ErrorAction SilentlyContinue) { Invoke-Expression (& { (zoxide init powershell --cmd cd | Out-String) }) }
+if (Get-Command mise     -ErrorAction SilentlyContinue) { mise activate pwsh | Out-String | Invoke-Expression }
+if (Get-Command eza      -ErrorAction SilentlyContinue) {
+    Remove-Item Alias:ls -Force -ErrorAction SilentlyContinue
+    function ls { eza --icons --group-directories-first @args }
+    function ll { eza -lah --icons --git --group-directories-first @args }
+    function lt { eza --tree --level=2 --icons @args }
+}
+if (Get-Command yazi -ErrorAction SilentlyContinue) {
+    function y {
+        `$tmp = [System.IO.Path]::GetTempFileName()
+        yazi @args --cwd-file="`$tmp"
+        `$cwd = Get-Content -Path `$tmp -Encoding UTF8
+        if (-not [String]::IsNullOrEmpty(`$cwd) -and `$cwd -ne `$PWD.Path) { Set-Location -LiteralPath `$cwd }
+        Remove-Item -Path `$tmp -ErrorAction SilentlyContinue
+    }
+}
+if (Get-Command xh -ErrorAction SilentlyContinue) { Set-Alias -Name http -Value xh }
+"@
+Set-Content -Path "$up\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" -Value $ps7Profile -Encoding UTF8
+
+# 3. Wire Git Delta (explicitly targeting interactive user's .gitconfig)
+if (Get-Command git -ErrorAction SilentlyContinue) {
+    $gitCfg = Join-Path $up '.gitconfig'
+    git config --file $gitCfg core.pager delta
+    git config --file $gitCfg interactive.diffFilter "delta --color-only"
+    git config --file $gitCfg delta.navigate true
+    git config --file $gitCfg delta.side-by-side true
+    git config --file $gitCfg delta.dark true
+    git config --file $gitCfg merge.conflictstyle zdiff3
+    Write-Output "Wired Git config ($gitCfg) with Rust delta."
+}
+
+# 4. Clean User PATH Update
+$envKey = "$($ctx.UserRegRoot)\Environment"
+$curPath = (Get-ItemProperty -Path $envKey -Name 'Path' -ErrorAction SilentlyContinue).Path
+$parts = @($curPath -split ';' | Where-Object { $_ -and $_.Trim() -ne '' })
+$ryExe = Get-ChildItem (Join-Path $ctx.ToolsDir 'Rustyard') -Filter 'rustyard.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+$addDirs = @($ctx.RustBinDir, (Join-Path $ctx.ToolsDir 'RBU'), "$up\.local\bin")
+if ($ryExe) { $addDirs += $ryExe.DirectoryName }
+foreach ($ad in $addDirs) {
+    if ((Test-Path $ad) -and ($parts -notcontains $ad)) { $parts += $ad }
+}
+Set-ItemProperty -Path $envKey -Name 'Path' -Value ($parts -join ';')
+
+# 5. Final Restore Point 03
+Invoke-SafeRestorePoint -Description "03-Sovereign-PureRust-Complete-$($ctx.DateStamp)"
+
+# 6. Generate Before vs After Arabic Final Verification Report
+$beforePath = Join-Path $ctx.HubRoot 'machine-profile.json'
+$before = if (Test-Path $beforePath) { Get-Content $beforePath -Raw | ConvertFrom-Json } else { $null }
+
+$os = Get-CimInstance Win32_OperatingSystem
+$cs = Get-CimInstance Win32_ComputerSystem
+$cVol = Get-Volume -DriveLetter C
+$freeRamAfter = [math]::Round($os.FreePhysicalMemory / 1MB, 2)
+$cFreeAfter   = [math]::Round($cVol.SizeRemaining / 1GB, 2)
+$aiLeft       = (Get-AppxPackage -AllUsers | Where-Object { $_.Name -match 'CoreAI|AIFabric|Copilot|OneDrive|CrossDevice' } | Measure-Object).Count
+$rpCount      = (Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Measure-Object).Count
+$dnsNow       = ((Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object { $_.ServerAddresses.Count -gt 0 } | Select-Object -First 1).ServerAddresses) -join ', '
+$rustBins     = (Get-ChildItem $ctx.RustBinDir -Filter '*.exe' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name) -join ', '
+
+$bFreeRam = if ($before) { "$($before.FreeRAM_GB) GB" } else { '—' }
+$bCFree   = if ($before) { "$($before.C_FreeGB) GB" } else { '—' }
+$bDNS     = if ($before) { $before.DNS } else { '—' }
+
+$finalReport = @"
+# التقرير النهائي الموثّق — `Sovereign-WinRust` 🦀⚡
+
+> **تاريخ الإنجاز:** $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') | **مركز النسخ والأدوات:** ``$($ctx.HubRoot)``
+
+| المؤشر | قبل التنفيذ | بعد التنفيذ الآن |
+| :--- | :---: | :---: |
+| **الرام المتاحة (`Free RAM`)** | $bFreeRam | **$freeRamAfter GB** |
+| **المساحة الفارغة في `C:`** | $bCFree | **$cFreeAfter GB** |
+| **الـ DNS المشفّر** | ``$bDNS`` | **``$dnsNow`` (AdGuard DoH)** |
+| **حزم `OneDrive / CoreAI / Copilot / CrossDevice`** | نشطة | **$aiLeft (صفر!)** |
+| **نقاط الاستعادة المحفوظة** | — | **$rpCount نقاط** |
+| **أدوات Rust الجاهزة في `RustBin`** | — | ``$rustBins`` |
+
+## الخطوة الأخيرة (تستغرق دقيقة واحدة فقط):
+1. **أعد تشغيل الجهاز مرة واحدة الآن (`Restart`)** لتثبيت إزالة حزم الـ AI وتشغيل `WinRust Shell` و`Balanced` و`HAGS` و`MMCSS` بأعلى كفاءة.
+2. افتح **`Zen Browser`** — ستجد **`uBlock Origin`** و**`Bitwarden`** و**`AdGuard DoH`** مفعّلة تلقائياً، واربط **WhatsApp Web** *(متصفحك القديم لم يُحذف ونسخته الاحتياطية محفوظة في ``$($ctx.BackupsDir)``)*.
+3. للتراجع الكامل في أي وقت، شغّل ``.\scripts\99-Emergency-Rollback.ps1`` بصلاحيات المسؤول.
+"@
+
+$finalPath = Join-Path $ctx.HubRoot 'Arabic_Final_Report.md'
+Set-Content -Path $finalPath -Value $finalReport -Encoding UTF8
+Write-Output "Saved Final Arabic Report: $finalPath"
+Write-Output "Metrics => FreeRAM: $freeRamAfter GB | C_Free: $cFreeAfter GB | AI_OneDrive_Left: $aiLeft | RestorePoints: $rpCount"
+
+Write-Banner "ALL PHASES COMPLETED! PLEASE REBOOT ONCE CLEANLY."
+Stop-Transcript

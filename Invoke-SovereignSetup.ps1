@@ -1,0 +1,69 @@
+﻿<#
+.SYNOPSIS
+    Master One-Command Orchestrator for Sovereign-WinRust.
+    Works seamlessly for both human users and autonomous AI coding agents (Antigravity, OpenCode, Claude Code, Codex).
+.EXAMPLE
+    .\Invoke-SovereignSetup.ps1 -AuditOnly
+.EXAMPLE
+    .\Invoke-SovereignSetup.ps1 -Profile Full
+.EXAMPLE
+    .\Invoke-SovereignSetup.ps1 -Profile Full -IncludeAutomation
+.EXAMPLE
+    .\Invoke-SovereignSetup.ps1 -Profile Gaming
+#>
+param(
+    [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
+    [switch]$AuditOnly,
+    [switch]$IncludeAutomation,
+    [switch]$SkipDISM,
+    [string]$HubRoot
+)
+
+$ErrorActionPreference = 'Continue'
+$scriptsDir = Join-Path $PSScriptRoot 'scripts'
+. (Join-Path $scriptsDir '00-Common.ps1')
+
+$ctx = Get-SovereignContext -PreferredHub $HubRoot
+
+# Phase 0: Always run Read-Only Forensic Audit first
+& (Join-Path $scriptsDir '01-Audit-Machine.ps1') -HubRoot $ctx.HubRoot
+
+if ($AuditOnly) {
+    Write-Output "`n[AuditOnly] Inspection complete. Review:"
+    Write-Output "  - $(Join-Path $ctx.HubRoot 'Arabic_Audit_Report.md')"
+    Write-Output "  - $(Join-Path $ctx.HubRoot 'machine-profile.json')"
+    exit 0
+}
+
+# Ensure Administrator privileges (use gsudo if installed, or prompt elevation cleanly)
+if (-not $ctx.IsAdmin) {
+    if (-not (Get-Command gsudo -ErrorAction SilentlyContinue)) {
+        Write-Output 'Installing gsudo for clean Administrator elevation...'
+        winget install -e --id gerardog.gsudo --silent --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Null
+    }
+    $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-HubRoot', $ctx.HubRoot)
+    if ($IncludeAutomation) { $passArgs += '-IncludeAutomation' }
+    if ($SkipDISM)          { $passArgs += '-SkipDISM' }
+
+    if (Get-Command gsudo -ErrorAction SilentlyContinue) {
+        & gsudo powershell.exe @passArgs
+        exit $LASTEXITCODE
+    } else {
+        Start-Process powershell.exe -ArgumentList $passArgs -Verb RunAs -Wait
+        exit $LASTEXITCODE
+    }
+}
+
+# Elevated End-to-End Execution Pipeline
+& (Join-Path $scriptsDir '02-Backup-And-Safety.ps1') -HubRoot $ctx.HubRoot
+& (Join-Path $scriptsDir '03-Rescue-And-Eradicate-OneDrive.ps1') -HubRoot $ctx.HubRoot
+
+$p3Args = @{ Profile = $Profile; HubRoot = $ctx.HubRoot }
+if ($SkipDISM) { $p3Args['SkipDISM'] = $true }
+& (Join-Path $scriptsDir '04-Core-Repair-Debloat-AI-Purge.ps1') @p3Args
+
+$p4Args = @{ Profile = $Profile; HubRoot = $ctx.HubRoot }
+if ($IncludeAutomation) { $p4Args['IncludeAutomation'] = $true }
+& (Join-Path $scriptsDir '05-Install-PureRust-Stack.ps1') @p4Args
+
+& (Join-Path $scriptsDir '06-Configure-Shell-And-Verify.ps1') -HubRoot $ctx.HubRoot

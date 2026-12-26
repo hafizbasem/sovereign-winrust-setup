@@ -1,0 +1,9 @@
+# Generated runtime logs, audits, and backups
+*.log
+machine-profile.json
+Arabic_Audit_Report.md
+Arabic_Final_Report.md
+Backups/
+Installers/
+.DS_Store
+Thumbs.db

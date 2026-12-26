@@ -1,0 +1,9 @@
+[misc]
+assume_yes = true
+cleanup = true
+no_retry = true
+disable = ["system"]
+
+[windows]
+accept_all_updates = true
+winget_silent_install = true
