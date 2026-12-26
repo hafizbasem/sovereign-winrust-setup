@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060B18"/>
+      <stop offset="100%" stop-color="#0F1C36"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="55%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="url(#glass)" stroke-width="3"/>
+  <path d="M64 20 L100 36 V64 C100 88 84 104 64 112 C44 104 28 88 28 64 V36 Z" fill="rgba(56,189,248,0.10)" stroke="url(#glass)" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M44 50 H60 V66 H44 Z M68 50 H84 V66 H68 Z M44 74 H60 V86 H44 Z M68 74 H84 V86 H68 Z" rx="3" fill="url(#rust)" opacity="0.95"/>
+  <path d="M74 28 L56 62 H69 L58 96 L84 56 H70 Z" fill="#E0F7FF" opacity="0.95"/>
+</svg>

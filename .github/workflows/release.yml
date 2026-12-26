@@ -1,0 +1,46 @@
+name: Release — Package ZIP & SHA256SUMS
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package-release:
+    name: Build Release Archive & Checksums
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v7
+
+      - name: Build clean ZIP archive and SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $zipName = "sovereign-winrust-setup-$tag.zip"
+          $stage = Join-Path $env:RUNNER_TEMP "stage-$tag"
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Get-ChildItem -Force | Where-Object { $_.Name -ne '.git' } | Copy-Item -Destination $stage -Recurse -Force
+          Compress-Archive -Path "$stage\*" -DestinationPath $zipName -Force
+          $hash = (Get-FileHash $zipName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zipName" | Set-Content -Path 'SHA256SUMS.txt' -Encoding UTF8
+          Write-Host "Packaged $zipName (SHA256: $hash)"
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $zipName = "sovereign-winrust-setup-$tag.zip"
+          $exists = $true
+          try { gh release view $tag | Out-Null } catch { $exists = $false }
+          if ($exists) {
+              gh release upload $tag $zipName SHA256SUMS.txt --clobber
+          } else {
+              gh release create $tag $zipName SHA256SUMS.txt --title "Sovereign-WinRust $tag" --generate-notes
+          }

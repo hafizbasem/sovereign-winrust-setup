@@ -2,6 +2,14 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v2.0.0] - 2026-12-26
+
+### Added
+- **1-Line Remote Bootstrapper (`get.ps1`):** Enables instant `irm ".../get.ps1" | iex` execution with interactive mode selection and `$env:SOVEREIGN_ARGS` automation support.
+- **Live GitHub Pages Landing Site (`docs/index.html`):** Dark OLED Liquid Glass showcase with 1-click copy buttons for both PowerShell and AI agent prompts.
+- **Brand & Visual Assets (`docs/assets/`):** Custom vector `logo.svg`, `1280x640` Open Graph `social-preview.png`, and `1600x900` sanitized `hero-showcase.png`.
+- **100% GitHub Community Health & Release Automation:** Added `CODE_OF_CONDUCT.md`, `.github/dependabot.yml`, `.github/workflows/release.yml` (auto-packages `ZIP` + `SHA256SUMS.txt` on every release tag), `docs/LAUNCH_KIT.md`, real hardware Benchmarks table, competitor Comparison Matrix, FAQ, and Star History in `README.md`.
+
 ## [v1.6.0] - 2026-12-26
 
 ### Added & Fixed

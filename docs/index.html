@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sovereign-WinRust — Zero-Format 100% Pure-Rust Windows 11 Transformation</title>
+  <meta name="description" content="Zero-format, WinRust-first 100% Pure-Rust Windows 10/11 transformation & hardening suite for humans and AI coding agents." />
+  <meta property="og:title" content="Sovereign-WinRust — Zero-Format Pure-Rust Windows 11 Suite" />
+  <meta property="og:description" content="Transform Windows 11 into an Oxid Liquid Glass, 120Hz, zero-bloat Pure-Rust workstation without formatting or losing data." />
+  <meta property="og:image" content="https://hafizbasem.github.io/sovereign-winrust-setup/assets/social-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <style>
+    :root {
+      --bg: #050914;
+      --card: rgba(15, 23, 42, 0.65);
+      --border: rgba(56, 189, 248, 0.22);
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --cyan: #38BDF8;
+      --teal: #2DD4BF;
+      --rust: #F97316;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 80% 15%, rgba(56,189,248,0.16), transparent 45%),
+                  radial-gradient(circle at 20% 80%, rgba(45,212,191,0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 80px; }
+    header { text-align: center; margin-bottom: 44px; }
+    .logo { width: 84px; height: 84px; margin-bottom: 16px; filter: drop-shadow(0 0 24px rgba(56,189,248,0.35)); }
+    h1 { font-size: clamp(2rem, 5vw, 3.3rem); font-weight: 800; letter-spacing: -0.03em; background: linear-gradient(90deg, #E0F2FE, #38BDF8, #2DD4BF, #FB923C); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .sub { color: var(--muted); font-size: 1.15rem; max-width: 720px; margin: 14px auto 26px; }
+    .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+    .btn-primary { background: linear-gradient(135deg, #0284C7, #0D9488); color: #fff; box-shadow: 0 8px 26px rgba(14,165,233,0.3); }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); backdrop-filter: blur(12px); }
+    .btn:hover { transform: translateY(-2px); }
+    .hero-img { width: 100%; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 24px 64px rgba(0,0,0,0.6); margin: 34px 0; }
+    .cmd-box { background: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin: 18px 0; backdrop-filter: blur(16px); }
+    .cmd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.85rem; color: var(--cyan); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .copy-btn { background: rgba(56,189,248,0.14); color: var(--cyan); border: 1px solid rgba(56,189,248,0.35); border-radius: 8px; padding: 5px 12px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+    .copy-btn:hover { background: rgba(56,189,248,0.28); }
+    pre { overflow-x: auto; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.92rem; color: #E2E8F0; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin: 36px 0; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; text-align: center; backdrop-filter: blur(14px); }
+    .stat strong { display: block; font-size: 2rem; color: var(--cyan); font-weight: 800; }
+    .stat span { color: var(--muted); font-size: 0.92rem; }
+    h2 { font-size: 1.6rem; margin: 44px 0 18px; color: #E0F2FE; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; backdrop-filter: blur(14px); }
+    .card h3 { color: var(--teal); margin-bottom: 8px; font-size: 1.08rem; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+    footer { text-align: center; margin-top: 64px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid rgba(148,163,184,0.12); padding-top: 28px; }
+    footer a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img class="logo" src="assets/logo.svg" alt="Sovereign-WinRust Logo" />
+      <h1>Sovereign-WinRust</h1>
+      <p class="sub">Zero-format, WinRust-first <strong>100% Pure-Rust</strong> Windows 10/11 transformation &amp; hardening suite — built for both humans and autonomous AI coding agents.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/hafizbasem/sovereign-winrust-setup">View on GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/hafizbasem/sovereign-winrust-setup/releases/latest">Download Latest Release</a>
+        <a class="btn btn-secondary" href="https://github.com/hafizbasem/sovereign-winrust-setup/discussions">Community Discussions</a>
+      </div>
+    </header>
+
+    <img class="hero-img" src="assets/hero-showcase.png" alt="Sovereign-WinRust Oxid Liquid Glass Desktop, Dynamic Island, and Before vs After Metrics" />
+
+    <div class="cmd-box">
+      <div class="cmd-head">
+        <span>1-Line PowerShell Quick Start (Administrator)</span>
+        <button class="copy-btn" onclick="copyText('ps-cmd', this)">Copy</button>
+      </div>
+      <pre id="ps-cmd">irm "https://raw.githubusercontent.com/hafizbasem/sovereign-winrust-setup/main/get.ps1" | iex</pre>
+    </div>
+
+    <div class="cmd-box">
+      <div class="cmd-head">
+        <span>Autonomous AI Agent Prompt (Antigravity / OpenCode / Claude Code / Codex / Cursor)</span>
+        <button class="copy-btn" onclick="copyText('ai-cmd', this)">Copy</button>
+      </div>
+      <pre id="ai-cmd">Read AGENTS.md, audit my machine first, and execute the full Sovereign-WinRust setup autonomously with maximum safety and zero data loss.</pre>
+    </div>
+
+    <section class="stats">
+      <div class="stat"><strong>-1.4 GB</strong><span>Legacy Windows Shell Bloat Eliminated</span></div>
+      <div class="stat"><strong>+12.1 GB</strong><span>C: Drive Space Reclaimed Safely</span></div>
+      <div class="stat"><strong>120 Hz+</strong><span>Auto Native High-Hz Display Upgrade</span></div>
+      <div class="stat"><strong>0% Loss</strong><span>OneDrive &amp; Browser Sessions Preserved</span></div>
+    </section>
+
+    <h2>Built Around Six Uncompromising Pillars</h2>
+    <div class="grid">
+      <div class="card"><h3>WinRust-First, Zero-Overlap</h3><p>WinRust owns the Oxid Liquid Glass Dock, Dynamic Island, Single-Window Tabbed Explorer, Auto Folder Sizes, NTFS Search, and Task Manager Speed Boost — zero duplicate apps.</p></div>
+      <div class="card"><h3>AI-Agent Native (AGENTS.md)</h3><p>Drop the repo into Antigravity, OpenCode, Claude Code, Codex, or Cursor and watch it audit hardware, adapt to your OEM laptop, and execute safely end-to-end.</p></div>
+      <div class="card"><h3>Zero-Loss Safety Gates</h3><p>Automatic System Restore Points, Registry exports, full Chrome/Edge/Firefox/WhatsApp Web backups, and a 0-file verification gate before OneDrive eradication.</p></div>
+      <div class="card"><h3>Dual Pure-Rust App Stores</h3><p>Combines Altair App Store (Rust + GPUI, WinGet/Store/GitHub + orphan cleaner) and Rustyard (Rust + Iced, oxidize discovery + MCP server), both SHA-256 verified.</p></div>
+      <div class="card"><h3>Helium Browser (100% Chrome Extensions)</h3><p>Zero-bloat Ungoogled Chromium with built-in uBlock Origin and full Chrome Web Store extension compatibility — while keeping your original browser untouched.</p></div>
+      <div class="card"><h3>Security Intact &amp; 3-Tier Rollback</h3><p>Windows Defender, SmartScreen, UAC, and NPU stay enabled. One command (<code>99-Emergency-Rollback.ps1</code>) reverses Explorer, WinRust, and DNS cleanly.</p></div>
+    </div>
+
+    <footer>
+      MIT Licensed &bull; Built by <a href="https://github.com/hafizbasem">hafizbasem</a> &bull; Verified continuously on Windows via GitHub Actions CI
+    </footer>
+  </div>
+  <script>
+    function copyText(id, btn) {
+      navigator.clipboard.writeText(document.getElementById(id).textContent.trim());
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+    }
+  </script>
+</body>
+</html>
