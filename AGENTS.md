@@ -5,7 +5,7 @@
 ## 1. Mission & Language Rules
 - **Repository Language:** English (code, comments, git commits, docs).
 - **User Communication Language:** **Arabic (العربية)** — ALWAYS present the machine audit, tailored plan, progress updates, and final Before/After verification report to the user in clear, concise **Arabic**.
-- **Core Goal:** Transform ANY Windows 10/11 laptop or desktop into an ultra-clean, zero-bloat, **WinRust-First, Zero-Overlap 100% Pure-Rust Sovereign Workstation** (`WinRust` + Zero-Duplicate Pure-Rust stack + `Zen Browser`) **without formatting**, **without losing any personal files or OneDrive-redirected files**, and **without losing browser/WhatsApp Web sessions**.
+- **Core Goal:** Transform ANY Windows 10/11 laptop or desktop into an ultra-clean, zero-bloat, **WinRust-First, Zero-Overlap 100% Pure-Rust Sovereign Workstation** (`WinRust` + Zero-Duplicate Pure-Rust stack + `Helium` Chromium browser) **without formatting**, **without losing any personal files or OneDrive-redirected files**, and **without losing browser/WhatsApp Web sessions**.
 
 ---
 
@@ -58,13 +58,14 @@ Whenever a user drops this repository into you and asks to clean, optimize, or t
     - **ONLY Pure-Rust tools** — NEVER install Electron (`Twinkle Tray`), heavy C#/.NET (`UniGetUI`, `DevToys`, `BCUninstaller`), JVM (`AB Download Manager`), Python (`BleachBit`, `mitmproxy`), or Go (`restic`, `Syncthing`) bloat!
   - Downloads latest official **`HuhDept/WinRust`** from GitHub Releases, verifies SHA-256 against `manifest.txt`, adds targeted Defender exclusions for official WinRust install paths, installs core + `rust-explorer` + `wintools` + `debloat` + `purge`, disables `WSearch`, and saves **`fursonek/smooth`** strictly as an emergency standby file in `<Hub>\Backups\PlanB_Smooth`.
   - Installs the Zero-Overlap Pure-Rust suite (Dual Complementary Stores + 1 tool per remaining gap): **`Altair App Store`** (all Windows apps + Clean Uninstall Quarantine & Orphan Cleanup, SHA-256 verified), **`Rustyard`** (Rust discovery `oxidize` + MCP Server), `Krokiet`, `Sniffnet`, `rustic`, `ouch`, `sendme`, `Rio` + `Starship` + `JetBrainsMono Nerd Font`, `eza`, `fd`, `ripgrep`, `bat`, `zoxide`, `Atuin`, `delta`, `Yaak`, `xh`, `mise`, `uv`, `topgrade`, `Espanso`, `PasteBar`, and `CC-Switch`.
-  - Installs **`Zen Browser`** + deploys `distribution\policies.json` (auto-installing `uBlock Origin` + `Bitwarden` + AdGuard DoH + Zero Telemetry + native PDF reader). Only install `Helium Browser` if `-IncludeChromium` is requested, and `Zed` only if `-IncludeZed` is requested.
+  - Installs **`Helium Browser`** (`ImputNet.Helium` — zero-bloat Ungoogled Chromium with 100% Chrome Web Store Extensions & built-in uBlock Origin). Only install `Zen Browser` (with `policies.json`) if `-IncludeZen` is requested, and `Zed` only if `-IncludeZed` is requested.
   - If `-IncludeAutomation` is set: redirects `PLAYWRIGHT_BROWSERS_PATH`, `UV_CACHE_DIR`, `npm_config_cache`, `CARGO_HOME`, and `CAMOUFOX_CACHE_DIR` to `<Hub>\DevCache` and installs `@playwright/mcp`, `patchright` (with Chromium), and `camoufox`.
 
 ### Phase 5: Shell, WinRust Taskbar/Language Wiring, Final Restore Point & Arabic Audit
 - Run `.\scripts\06-Configure-Shell-And-Verify.ps1`:
   - Wires `PowerShell 7` `$PROFILE` (`Starship`, `zoxide`, `eza`, `xh`, `mise`), `Rio` OLED config, `Git Delta`, `Espanso` starter snippets, `topgrade.toml`, and clean `User PATH`.
   - Configures **WinRust Taskbar (`topbar`)** with live compact CPU/RAM, GPU, Network speed widgets, Calendar live seconds clock, `PrtSc` region capture + auto-copy, glass previews, Recycle Bin button, **12 official WinRust themes** (`Mist Teal` + `Resource Colors`), and **3 official verified mods** (`window-snap.rhai`, `media-widget.rhai`, `antigravity-status.rhai`).
+  - Upgrades **WinRust File Manager (`rust-explorer`)**: repairs dead OneDrive pins in `rust-explorer-pins.txt`, enables `nav-icons`, `type-badges`, `zebra-rows`, `smooth-scroll`, `fitted-columns`, `show-hidden`, hover previews, `HideFileExt = 0`, and wires right-click `share.txt` actions (Antigravity, Rio Terminal, Sendme P2P, Ouch compress/extract).
   - Fixes **bilingual keyboard switching**: sets `Alt+Shift` (`Language Hotkey = 1`) and `Ctrl+Shift` (`Layout Hotkey = 2`) alongside WinRust's native `Win+Space`, keeps the clickable `ENG/ARA` taskbar language indicator visible, and sets WinRust UI language (`-WinRustLang en|ar`).
   - Creates **Restore Point 03 (Final Sovereign)**.
   - Generates a **Before vs After Arabic Verification Report** comparing RAM, `C:` free space, `OneDrive/AI` count (`0`), active `WinRust` components, and all installed Rust binaries.

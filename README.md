@@ -31,7 +31,7 @@ flowchart TD
     C --> D["4. OS Core Repair (DISM/SFC/WinSxS) + RemoveWindowsAI + Privacy/CDP/MMCSS/DoH DNS"]
     D --> E["5. Smart OEM Bloat Cutover (Huawei->HwCharge 8KB / ASUS->G-Helper / Lenovo->LLT)"]
     E --> F["6. WinRust-First Zero-Overlap Pure-Rust Stack: WinRust + Altair + Rustyard + Krokiet + Sniffnet + Rio"]
-    F --> G["7. Privacy Browser (Zen auto-configured w/ uBlock + Bitwarden + Native PDF) + Taskbar Mods & Bilingual Switching"]
+    F --> G["7. Privacy Chromium Browser (Helium w/ 100% Chrome Extensions & uBlock) + Full rust-explorer & Taskbar Mods"]
     G --> H["8. Before vs After Verification Report (Arabic) + 3-Tier Emergency Rollback"]
 ```
 
@@ -44,9 +44,9 @@ Every component built into **`HuhDept/WinRust`** has absolute priority. External
 | Layer | Exclusive Owner | Verification / Details |
 | :--- | :--- | :--- |
 | **Desktop Shell, Taskbar, Explorer, Search, Task Manager, Disk Map, Photo Viewer, Settings, Notepad, Calc, Media Player** | **`HuhDept/WinRust`** *(all native modules)* | SHA-256 verified against `manifest.txt` • `~46 MB` total shell RAM • Plan B `fursonek/smooth` kept strictly as 3 MB standby in Backups |
-| **Taskbar Widgets, Bilingual Languages, Mods & Themes** | **`WinRust topbar`** + Official Mods | 11 live widgets (compact CPU/RAM, GPU, Network, Calendar live clock, `PrtSc` region snip + auto-copy, glass previews, Recycle Bin) • `Alt+Shift` / `Ctrl+Shift` / `Win+Space` + clickable `ENG/ARA` switcher • `-WinRustLang en\|ar` • `window-snap`, `media-widget`, `antigravity-status` • 12 official themes (`Mist Teal` + `Resource Colors`) |
+| **Taskbar Widgets, File Manager Power-Ups, Bilingual Languages, Mods & Themes** | **`WinRust topbar` & `rust-explorer`** | 11 taskbar widgets (CPU/RAM, GPU, Network, Calendar seconds, `PrtSc` snip + auto-copy, glass previews, Recycle Bin) • `rust-explorer` upgraded (`nav-icons`, `type-badges`, `zebra-rows`, `smooth-scroll`, `fitted-columns`, `show-hidden`, hover previews, zero dead OneDrive pins, custom right-click `share.txt` for Antigravity/Rio/Sendme/Ouch) • `Alt+Shift`/`Win+Space` + `ENG/ARA` • `-WinRustLang en\|ar` • 3 mods + 12 official themes |
 | **Dual Complementary Pure-Rust App Stores** | **`Altair App Store`** *(Rust+GPUI)* + **`Rustyard`** *(Rust+Iced)* | Both SHA-256 verified • `Altair` manages all Windows apps (`WinGet`/`Store`/`Scoop`/`GitHub`) + clean uninstall quarantine & orphan cleanup • `Rustyard` adds `oxidize` discovery + MCP server |
-| **Privacy Browser & Native PDF Reader** | **`Zen Browser`** | Auto-deployed `distribution\policies.json` (`uBlock Origin` + `Bitwarden` + AdGuard DoH + zero telemetry + native password manager disabled so Bitwarden never conflicts) • Optional `Helium` via `-IncludeChromium` |
+| **Privacy Browser (100% Chrome Extensions)** | **`Helium Browser`** *(Chromium / Ungoogled)* | Zero Google/AI/Crypto bloat • built-in **uBlock Origin** fork • **100% Chrome Web Store Extensions** via privacy proxy • Optional Gecko alternative **`Zen Browser`** via `-IncludeZen` (auto `policies.json`) |
 | **System & Network Utilities** | `Krokiet` • `Sniffnet` • `rustic` • `ouch` • `sendme` • `Espanso` • `PasteBar` | 100% Pure Rust / Rust+Tauri — Duplicate media cleaner, network monitor, encrypted backup, `.tar.zst/.xz` archive CLI, Iroh P2P transfer, text expander, clipboard collections |
 | **Terminal, Shell & Dev CLI** | `Rio` (OLED) + `PowerShell 7` + `Starship` + `JetBrainsMono Nerd Font` + `Git` + `delta` + `eza` + `fd` + `ripgrep` + `bat` + `zoxide` + `Atuin` + `Yaak` + `xh` + `mise` + `uv` + `topgrade` + `CC-Switch` | Zero extra code editor installed by default (lean for AI IDE users on Antigravity/Cursor/OpenCode; opt-in to `Zed` via `-IncludeZed`) |
 | **OEM Hardware Control (Auto-Detected)** | **Huawei → `HwCharge`** • **ASUS → `G-Helper`** • **Lenovo → `LLT`** | Verifies live BIOS ACPI-WMI support (`75–80%` battery limit at `0 MB` RAM) before removing heavy vendor managers while preserving Fn/OSD & Audio services |
@@ -101,7 +101,7 @@ powershell -ExecutionPolicy Bypass -File .\Invoke-SovereignSetup.ps1 -Profile Ga
 | `-WinRustLang` | `en` *(default)* \| `ar` | Sets WinRust interface language (`C:\ProgramData\WinRust\lang.txt`) |
 | `-AuditOnly` | Switch | Read-only forensic audit (`Arabic_Audit_Report.md` + `machine-profile.json`) |
 | `-IncludeAutomation` | Switch | Installs isolated `@playwright/mcp` + `Patchright` + `Camoufox` on `<Hub>\DevCache` |
-| `-IncludeChromium` | Switch | Also installs secondary Chromium privacy browser (`Helium`) |
+| `-IncludeZen` | Switch | Also installs optional Gecko browser (`Zen Browser` with auto `policies.json`) |
 | `-IncludeZed` | Switch | Opt-in installation of `Zed` Pure-Rust code editor |
 | `-SkipDISM` | Switch | Skips `DISM /RestoreHealth` and `SFC /scannow` for faster re-runs |
 | `-HubRoot` | Path *(auto-detected)* | Overrides automatic secondary-drive hub selection (e.g. `D:\SovereignHub`) |

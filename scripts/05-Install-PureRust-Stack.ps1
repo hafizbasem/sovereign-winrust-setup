@@ -4,14 +4,15 @@
     Plan B Smooth standby file, the Zero-Overlap 100% Pure-Rust Sovereign Stack
     (Dual Pure-Rust Stores: Altair App Store + Rustyard; no duplicate File Explorer,
     Task Manager, Disk Analyzer, Photo Viewer, or Code Editor by default),
-    Zen Browser (with auto policies.json; optional Helium via -IncludeChromium, optional Zed via -IncludeZed),
+    Helium Browser (default zero-bloat Chromium w/ 100% Chrome Web Store Extensions & built-in uBlock Origin;
+    optional Zen Browser via -IncludeZen, optional Zed via -IncludeZed),
     and optional isolated Browser Automation pack (Playwright MCP + Patchright + Camoufox) on Hub\DevCache.
 #>
 #Requires -RunAsAdministrator
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
     [switch]$IncludeAutomation,
-    [switch]$IncludeChromium,
+    [switch]$IncludeZen,
     [switch]$IncludeZed,
     [string]$HubRoot
 )
@@ -88,17 +89,22 @@ try {
 } catch { Write-Output "Plan B Smooth note: $($_.Exception.Message)" }
 
 # ==============================================================================
-# 2. PRIMARY PRIVACY BROWSER & NATIVE PDF VIEWER: ZEN BROWSER (AUTO POLICIES)
+# 2. PRIMARY PRIVACY CHROMIUM BROWSER: HELIUM (100% CHROME EXTENSIONS + UBLOCK)
+#    Optional Gecko alternative: Zen Browser via -IncludeZen (with auto policies.json)
 # ==============================================================================
-Write-Output 'Installing Zen Browser & deploying policies.json (uBlock Origin + Bitwarden + AdGuard DoH)...'
-winget install -e --id Zen-Team.Zen-Browser --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already' | Write-Output
-$zenDist = 'C:\Program Files\Zen Browser\distribution'
-New-Item -ItemType Directory -Path $zenDist -Force | Out-Null
-Copy-Item -Path (Join-Path $repoRoot 'config\zen-policies.json') -Destination "$zenDist\policies.json" -Force
+Write-Output 'Installing Helium Browser (ImputNet.Helium — zero-bloat Chromium w/ 100% Chrome Web Store Extensions & built-in uBlock Origin)...'
+$helOut = winget install -e --id ImputNet.Helium --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already|No applicable'
+if ($helOut -match 'No applicable') {
+    $helOut = winget install -e --id ImputNet.Helium --scope user --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already'
+}
+Write-Output "   $($helOut -join ' | ')"
 
-if ($IncludeChromium) {
-    Write-Output 'Installing optional secondary Chromium privacy browser (Helium)...'
-    winget install -e --id ImputNet.Helium --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already' | Write-Output
+if ($IncludeZen) {
+    Write-Output 'Installing optional Zen Browser & deploying policies.json (uBlock Origin + Bitwarden + AdGuard DoH)...'
+    winget install -e --id Zen-Team.Zen-Browser --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already' | Write-Output
+    $zenDist = 'C:\Program Files\Zen Browser\distribution'
+    New-Item -ItemType Directory -Path $zenDist -Force | Out-Null
+    Copy-Item -Path (Join-Path $repoRoot 'config\zen-policies.json') -Destination "$zenDist\policies.json" -Force
 }
 
 if ($Profile -ne 'Minimal') {

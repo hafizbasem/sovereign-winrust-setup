@@ -2,6 +2,12 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v1.1.0] - 2026-12-26
+
+### Changed & Added
+- **Default Browser Switched to `Helium Browser` (`ImputNet.Helium`):** Zero-bloat Ungoogled Chromium with **100% Chrome Web Store Extensions** support and built-in `uBlock Origin` (`Zen Browser` remains available via `-IncludeZen`).
+- **Complete `WinRust rust-explorer` Upgrade:** Automatically strips dead OneDrive Quick Access pins in `rust-explorer-pins.txt`, enables `nav-icons`, `type-badges`, `zebra-rows`, `smooth-scroll`, `fitted-columns`, `show-hidden`, hover previews, and `HideFileExt = 0`, and wires custom right-click `share.txt` actions (**Open in Antigravity**, **Open in Rio Terminal**, **Send P2P via Sendme**, **Compress `.tar.zst` / Extract via Ouch**).
+
 ## [v1.0.0] - 2026-12-26
 
 ### Added

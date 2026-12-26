@@ -20,13 +20,13 @@
 # 1. فحص الجهاز فقط وإخراج تقرير عربي كامل (بدون أي تعديل)
 .\Invoke-SovereignSetup.ps1 -AuditOnly
 
-# 2. التنفيذ الكامل (WinRust أولاً + شريط المهام واللغات والإضافات + المتجرين Altair وRustyard + Zen Browser)
+# 2. التنفيذ الكامل (WinRust + مدير الملفات والشريط واللغات + المتجرين Altair وRustyard + متصفح Helium لكروم إكستنشن)
 .\Invoke-SovereignSetup.ps1 -Profile Full
 
 # (اختياري) لجعل واجهة WinRust بالكامل بالعربية فوراً أضف: -WinRustLang ar
 .\Invoke-SovereignSetup.ps1 -Profile Full -WinRustLang ar
 
-# 3. التنفيذ الكامل + حزمة أتمتة المتصفح (خيارات إضافية: -IncludeChromium لـ Helium و -IncludeZed لـ Zed)
+# 3. التنفيذ الكامل + حزمة أتمتة المتصفح (خيارات إضافية: -IncludeZen لـ Zen Browser و -IncludeZed لـ Zed)
 .\Invoke-SovereignSetup.ps1 -Profile Full -IncludeAutomation
 
 # 4. وضع الألعاب (يحافظ على خدمات Xbox/GameBar مع تسريع كل شيء آخر)

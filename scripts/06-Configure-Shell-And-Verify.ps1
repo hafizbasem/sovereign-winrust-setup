@@ -130,6 +130,50 @@ if (Test-Path 'C:\Program Files\topbar\topbar.exe') {
     Start-Process -FilePath 'C:\Program Files\topbar\topbar.exe'
 }
 
+# 4c. WinRust File Manager (rust-explorer) Full Power-User Completion
+Write-Output 'Upgrading WinRust File Manager (rust-explorer): visual badges, smooth scroll, hover previews, clean pins & right-click actions...'
+$reDir     = Join-Path $roamingDir 'rust-explorer'
+$wrRoaming = Join-Path $roamingDir 'WinRust'
+New-Item -ItemType Directory -Path $reDir, $wrRoaming -Force | Out-Null
+
+# Enable all 6 visual & UX features (keep hover previews active & show file extensions)
+foreach ($marker in @('nav-icons', 'type-badges', 'zebra-rows', 'smooth-scroll', 'fitted-columns', 'show-hidden')) {
+    [System.IO.File]::WriteAllText((Join-Path $reDir $marker), '1', $utf8NoBom)
+}
+Remove-Item (Join-Path $reDir 'no-hover-preview') -Force -ErrorAction SilentlyContinue
+Set-RegValueSafe "$($ctx.UserRegRoot)\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" 'HideFileExt' 0 'DWord'
+
+# Repair Quick Access pins (strip any dead OneDrive links, ensure live local Known Folders)
+$cleanPins = @(
+    '# WinRust Quick access v1',
+    "$up\Desktop",
+    "$up\Downloads",
+    "$up\Documents",
+    "$up\Pictures",
+    "$up\Music",
+    "$up\Videos",
+    $ctx.ToolsDir
+) | Where-Object { $_ -like '#*' -or (Test-Path $_) }
+[System.IO.File]::WriteAllText((Join-Path $wrRoaming 'rust-explorer-pins.txt'), (($cleanPins -join "`r`n") + "`r`n"), $utf8NoBom)
+
+# Wire custom right-click Share actions (Antigravity, Rio Terminal, Sendme P2P, Ouch Archive)
+$shareLines = @(
+    '# Sovereign-WinRust custom rust-explorer right-click actions',
+    '# target = Label | Executable | Args | [ext1,ext2]'
+)
+$agExe = Join-Path $up 'AppData\Local\Programs\Antigravity\Antigravity.exe'
+if (Test-Path $agExe) { $shareLines += "target = Open in Antigravity | $agExe | {path}" }
+$rioExe = 'C:\Program Files\Rio\rio.exe'
+if (Test-Path $rioExe) { $shareLines += "target = Open in Rio Terminal | $rioExe | --working-dir {dir}" }
+$sendmeExe = Join-Path $ctx.RustBinDir 'sendme.exe'
+if (Test-Path $sendmeExe) { $shareLines += "target = Send P2P (Sendme Rust) | powershell.exe | -NoExit -Command `"& '$sendmeExe' send {path}`"" }
+$ouchExe = Join-Path $ctx.RustBinDir 'ouch.exe'
+if (Test-Path $ouchExe) {
+    $shareLines += "target = Compress .tar.zst (Ouch Rust) | powershell.exe | -NoExit -Command `"& '$ouchExe' compress {paths} {path}.tar.zst`""
+    $shareLines += "target = Extract Here (Ouch Rust) | powershell.exe | -NoExit -Command `"& '$ouchExe' decompress {path} --dir {dir}`" | zip, 7z, tar, gz, zst, xz, bz2, rar"
+}
+[System.IO.File]::WriteAllText((Join-Path $wrRoaming 'share.txt'), (($shareLines -join "`r`n") + "`r`n"), $utf8NoBom)
+
 # 5. Final Restore Point 03
 Invoke-SafeRestorePoint -Description "03-Sovereign-PureRust-Complete-$($ctx.DateStamp)"
 
