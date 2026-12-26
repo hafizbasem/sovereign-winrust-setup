@@ -61,9 +61,11 @@ Whenever a user drops this repository into you and asks to clean, optimize, or t
   - Installs **`Zen Browser`** + deploys `distribution\policies.json` (auto-installing `uBlock Origin` + `Bitwarden` + AdGuard DoH + Zero Telemetry + native PDF reader). Only install `Helium Browser` if `-IncludeChromium` is requested, and `Zed` only if `-IncludeZed` is requested.
   - If `-IncludeAutomation` is set: redirects `PLAYWRIGHT_BROWSERS_PATH`, `UV_CACHE_DIR`, `npm_config_cache`, `CARGO_HOME`, and `CAMOUFOX_CACHE_DIR` to `<Hub>\DevCache` and installs `@playwright/mcp`, `patchright` (with Chromium), and `camoufox`.
 
-### Phase 5: Shell Wiring, Final Restore Point & Arabic Before/After Audit
+### Phase 5: Shell, WinRust Taskbar/Language Wiring, Final Restore Point & Arabic Audit
 - Run `.\scripts\06-Configure-Shell-And-Verify.ps1`:
   - Wires `PowerShell 7` `$PROFILE` (`Starship`, `zoxide`, `eza`, `xh`, `mise`), `Rio` OLED config, `Git Delta`, `Espanso` starter snippets, `topgrade.toml`, and clean `User PATH`.
+  - Configures **WinRust Taskbar (`topbar`)** with live compact CPU/RAM, GPU, Network speed widgets, Calendar live seconds clock, `PrtSc` region capture + auto-copy, glass previews, Recycle Bin button, **12 official WinRust themes** (`Mist Teal` + `Resource Colors`), and **3 official verified mods** (`window-snap.rhai`, `media-widget.rhai`, `antigravity-status.rhai`).
+  - Fixes **bilingual keyboard switching**: sets `Alt+Shift` (`Language Hotkey = 1`) and `Ctrl+Shift` (`Layout Hotkey = 2`) alongside WinRust's native `Win+Space`, keeps the clickable `ENG/ARA` taskbar language indicator visible, and sets WinRust UI language (`-WinRustLang en|ar`).
   - Creates **Restore Point 03 (Final Sovereign)**.
   - Generates a **Before vs After Arabic Verification Report** comparing RAM, `C:` free space, `OneDrive/AI` count (`0`), active `WinRust` components, and all installed Rust binaries.
   - Instructs the user in Arabic to perform **one clean restart**, and reminds them of `.\scripts\99-Emergency-Rollback.ps1`.

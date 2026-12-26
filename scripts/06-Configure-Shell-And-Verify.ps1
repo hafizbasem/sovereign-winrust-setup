@@ -5,7 +5,10 @@
     and generates the final Before vs After Arabic Verification Report.
 #>
 #Requires -RunAsAdministrator
-param([string]$HubRoot)
+param(
+    [string]$HubRoot,
+    [ValidateSet('en', 'ar')][string]$WinRustLang = 'en'
+)
 
 $ErrorActionPreference = 'Continue'
 . (Join-Path $PSScriptRoot '00-Common.ps1')
@@ -66,6 +69,66 @@ foreach ($ad in $addDirs) {
     if ((Test-Path $ad) -and ($parts -notcontains $ad)) { $parts += $ad }
 }
 Set-ItemProperty -Path $envKey -Name 'Path' -Value ($parts -join ';')
+
+# 4b. WinRust Taskbar (topbar) Power-User Widgets, Keyboard Language Switching, Official Mods & 12 Themes
+Write-Output 'Configuring WinRust taskbar widgets, keyboard language hotkeys, official mods, and themes...'
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+# Ensure Alt+Shift (Language Hotkey=1) & Ctrl+Shift (Layout Hotkey=2) work reliably alongside WinRust Win+Space
+$kbToggle = "$($ctx.UserRegRoot)\Keyboard Layout\Toggle"
+Set-RegValueSafe $kbToggle 'Hotkey' '1' 'String'
+Set-RegValueSafe $kbToggle 'Language Hotkey' '1' 'String'
+Set-RegValueSafe $kbToggle 'Layout Hotkey' '2' 'String'
+
+# Set WinRust UI Language (en or ar — instant live switch without restart)
+New-Item -ItemType Directory -Path 'C:\ProgramData\WinRust' -Force | Out-Null
+[System.IO.File]::WriteAllText('C:\ProgramData\WinRust\lang.txt', $WinRustLang, $utf8NoBom)
+
+# Enable WinRust topbar telemetry widgets & quality-of-life features (and keep ENG/ARA language indicator visible!)
+$roamingDir = Join-Path $up 'AppData\Roaming'
+New-Item -ItemType Directory -Path $roamingDir -Force | Out-Null
+$topbarOpts = @{
+    'topbar-widget-cpu.txt'      = '1'
+    'topbar-widget-memory.txt'   = '1'
+    'topbar-compact-stats.txt'   = '1'
+    'topbar-widget-network.txt'  = '1'
+    'topbar-widget-gpu.txt'      = '1'
+    'topbar-cal-clock.txt'       = '1'
+    'topbar-prtsc-region.txt'    = '1'
+    'topbar-shot-autocopy.txt'   = '1'
+    'topbar-preview-glass.txt'   = '1'
+    'topbar-join-copies.txt'     = '1'
+    'topbar-recycle-bin.txt'     = '1'
+}
+foreach ($kv in $topbarOpts.GetEnumerator()) {
+    [System.IO.File]::WriteAllText((Join-Path $roamingDir $kv.Key), $kv.Value, $utf8NoBom)
+}
+Remove-Item (Join-Path $roamingDir 'topbar-no-lang.txt') -Force -ErrorAction SilentlyContinue
+
+# Install official WinRust mods (window-snap, media-widget, antigravity-status)
+$modsDir = Join-Path $roamingDir 'WinRust\mods'
+New-Item -ItemType Directory -Path $modsDir, (Join-Path $modsDir 'settings') -Force | Out-Null
+foreach ($modFile in @('window-snap.rhai', 'media-widget.rhai', 'antigravity-status.rhai')) {
+    try {
+        $mTxt = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/HuhDept/WinRust/main/mods/$modFile" -TimeoutSec 15
+        [System.IO.File]::WriteAllText((Join-Path $modsDir $modFile), $mTxt, $utf8NoBom)
+    } catch { Write-Output "WinRust mod $modFile note: $($_.Exception.Message)" }
+}
+
+# Install 12 official WinRust themes (Mist Teal Light/Dark + 10 Resource Colors)
+try {
+    $t1 = Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/HuhDept/WinRust/main/assets/themes/mist-teal.txt' -TimeoutSec 15
+    $t2 = Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/HuhDept/WinRust/main/assets/themes/resource-colors.txt' -TimeoutSec 15
+    [System.IO.File]::WriteAllText('C:\ProgramData\WinRust\themes.txt', ($t1.Trim() + "`n" + $t2.Trim() + "`n"), $utf8NoBom)
+    Write-Output 'Installed 12 official WinRust themes into C:\ProgramData\WinRust\themes.txt'
+} catch { Write-Output "WinRust themes note: $($_.Exception.Message)" }
+
+# Reload topbar cleanly if present so new widgets & language indicator take effect immediately
+if (Test-Path 'C:\Program Files\topbar\topbar.exe') {
+    Stop-Process -Name 'topbar' -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 600
+    Start-Process -FilePath 'C:\Program Files\topbar\topbar.exe'
+}
 
 # 5. Final Restore Point 03
 Invoke-SafeRestorePoint -Description "03-Sovereign-PureRust-Complete-$($ctx.DateStamp)"

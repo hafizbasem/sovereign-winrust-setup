@@ -13,6 +13,7 @@
 #>
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
+    [ValidateSet('en', 'ar')][string]$WinRustLang = 'en',
     [switch]$AuditOnly,
     [switch]$IncludeAutomation,
     [switch]$IncludeChromium,
@@ -43,7 +44,7 @@ if (-not $ctx.IsAdmin) {
         Write-Output 'Installing gsudo for clean Administrator elevation...'
         winget install -e --id gerardog.gsudo --silent --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Null
     }
-    $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-HubRoot', $ctx.HubRoot)
+    $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-WinRustLang', $WinRustLang, '-HubRoot', $ctx.HubRoot)
     if ($IncludeAutomation) { $passArgs += '-IncludeAutomation' }
     if ($IncludeChromium)   { $passArgs += '-IncludeChromium' }
     if ($IncludeZed)        { $passArgs += '-IncludeZed' }
@@ -72,4 +73,4 @@ if ($IncludeChromium)   { $p4Args['IncludeChromium']   = $true }
 if ($IncludeZed)        { $p4Args['IncludeZed']        = $true }
 & (Join-Path $scriptsDir '05-Install-PureRust-Stack.ps1') @p4Args
 
-& (Join-Path $scriptsDir '06-Configure-Shell-And-Verify.ps1') -HubRoot $ctx.HubRoot
+& (Join-Path $scriptsDir '06-Configure-Shell-And-Verify.ps1') -HubRoot $ctx.HubRoot -WinRustLang $WinRustLang
