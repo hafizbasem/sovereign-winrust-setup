@@ -31,8 +31,8 @@ flowchart TD
     C --> D["4. OS Core Repair (DISM/SFC/WinSxS) + RemoveWindowsAI + Privacy/CDP/MMCSS/DoH DNS"]
     D --> E["5. Smart OEM Bloat Cutover (Huawei->HwCharge 8KB / ASUS->G-Helper / Lenovo->LLT)"]
     E --> F["6. WinRust-First Zero-Overlap Pure-Rust Stack: WinRust + Altair + Rustyard + Krokiet + Sniffnet + Rio"]
-    F --> G["7. Privacy Chromium Browser (Helium w/ 100% Chrome Extensions & uBlock) + Full rust-explorer & Taskbar Mods"]
-    G --> H["8. Before vs After Verification Report (Final_Report.md) + 3-Tier Emergency Rollback"]
+    F --> G["7. Privacy Chromium Browser (Helium w/ 100% Chrome Extensions & uBlock) + Oxid Liquid Glass, Dynamic Island & Desktop Fences"]
+    G --> H["8. Auto High-Hz OLED Display + Native OLED Wallpaper + Final_Report.md + 3-Tier Emergency Rollback"]
 ```
 
 ---
@@ -44,7 +44,7 @@ Every component built into **`HuhDept/WinRust`** has absolute priority. External
 | Layer | Exclusive Owner | Verification / Details |
 | :--- | :--- | :--- |
 | **Desktop Shell, Taskbar, Explorer, Search, Task Manager, Disk Map, Photo Viewer, Settings, Notepad, Calc, Media Player** | **`HuhDept/WinRust`** *(all native modules)* | SHA-256 verified against `manifest.txt` • `~46 MB` total shell RAM • Plan B `fursonek/smooth` kept strictly as 3 MB standby in Backups |
-| **Taskbar, Dynamic Island, Speed Boost, File Manager, Mods & Themes** | **`WinRust topbar`, `rtaskmgr` & `rust-explorer`** | **Dynamic Island** (with live stats pill) + 17 taskbar options (CPU/RAM, GPU, Network, Calendar seconds, `PrtSc` snip + auto-copy, Big Alt+Tab, Mic screen recording, Recycle Bin) • Native **WinRust Speed Boost** (`Calm` quiet background apps, `MemAuto` standby RAM purge, reversible `Shell Blocker`) • `rust-search` noise exclusions (`node_modules`, `.git`, `DevCache`) • `rust-explorer` upgraded (`nav-icons`, `type-badges`, `zebra-rows`, `smooth-scroll`, `fitted-columns`, `show-hidden`, color labels, hover previews, custom right-click `share.txt`) • `Alt+Shift`/`Win+Space` • 3 mods + 12 official themes |
+| **Taskbar, Oxid Liquid Glass, Dynamic Island, Desktop Fences & High-Hz Display** | **`WinRust topbar`, `rtaskmgr`, `rust-explorer` & `07-Desktop-Visuals`** | **`Oxid` Liquid Glass GPU Dock** (default, 14 styles supported via `-WinRustStyle`) + **Dynamic Island** (live clock & stats pill) + 17 taskbar widgets + Native **WinRust Speed Boost** (`Calm`, `autopurge`, reversible `Shell Blocker`) + **Auto High-Hz display upgrade** (60Hz -> 120Hz/144Hz/240Hz) + **Procedural Native-Resolution OLED Liquid Glass Wallpaper** (`PNG` + 24-bit `BMP`) + **Dynamic Frosted-Glass Desktop Fences** + dead-shortcut cleaner + `rust-search` exclusions + `rust-explorer` power-ups + 3 mods + 12 themes |
 | **Dual Complementary Pure-Rust App Stores** | **`Altair App Store`** *(Rust+GPUI)* + **`Rustyard`** *(Rust+Iced)* | Both SHA-256 verified • `Altair` manages all Windows apps (`WinGet`/`Store`/`Scoop`/`GitHub`) + clean uninstall quarantine & orphan cleanup • `Rustyard` adds `oxidize` discovery + MCP server |
 | **Privacy Browser (100% Chrome Extensions)** | **`Helium Browser`** *(Chromium / Ungoogled)* | Zero Google/AI/Crypto bloat • built-in **uBlock Origin** fork • **100% Chrome Web Store Extensions** via privacy proxy • Optional Gecko alternative **`Zen Browser`** via `-IncludeZen` (auto `policies.json`) |
 | **System & Network Utilities** | `Krokiet` • `Sniffnet` • `rustic` • `ouch` • `sendme` • `Espanso` • `PasteBar` | 100% Pure Rust / Rust+Tauri — Duplicate media cleaner, network monitor, encrypted backup, `.tar.zst/.xz` archive CLI, Iroh P2P transfer, text expander, clipboard collections |
@@ -97,6 +97,10 @@ powershell -ExecutionPolicy Bypass -File .\Invoke-SovereignSetup.ps1 -Profile Ga
 | :--- | :--- | :--- |
 | `-Profile` | `Minimal` \| `Full` *(default)* \| `Gaming` | Controls package scope and Xbox/GameBar preservation |
 | `-WinRustLang` | `en` *(default)* or any WinRust code | Sets WinRust UI language (`C:\ProgramData\WinRust\lang.txt`) |
+| `-WinRustStyle` | `oxid` *(default)* \| `dock` \| `normal` \| `tiling` \| `win11-dark` \| etc. | Sets WinRust desktop/taskbar theme (`oxid` = Liquid Glass GPU Dock) |
+| `-KeepRefreshRate` | Switch | Keeps current display Hz instead of upgrading to max native Hz (e.g. 120Hz/144Hz) |
+| `-SkipWallpaper` | Switch | Keeps current wallpaper instead of generating the native OLED Liquid Glass wallpaper |
+| `-SkipFences` | Switch | Skips automatic WinRust frosted-glass Desktop Fences grouping |
 | `-AuditOnly` | Switch | Read-only forensic audit (`Audit_Report.md` + `machine-profile.json`) |
 | `-IncludeAutomation` | Switch | Installs isolated `@playwright/mcp` + `Patchright` + `Camoufox` on `<Hub>\DevCache` |
 | `-IncludeZen` | Switch | Also installs optional Gecko browser (`Zen Browser` with auto `policies.json`) |
@@ -147,7 +151,8 @@ sovereign-winrust-setup/
     ├── 03-Rescue-And-Eradicate-OneDrive.ps1 # Zero-loss OneDrive migration + root purge
     ├── 04-Core-Repair-Debloat-AI-Purge.ps1  # DISM/SFC + RemoveWindowsAI (PS 5.1) + OEM + DoH DNS
     ├── 05-Install-PureRust-Stack.ps1    # WinRust + Altair + Rustyard + Pure-Rust stack + Helium
-    ├── 06-Configure-Shell-And-Verify.ps1 # Shell/Git/Taskbar/rust-explorer/Mods/Themes + Final_Report.md
+    ├── 06-Configure-Shell-And-Verify.ps1 # Shell/Git/Taskbar/rust-explorer/Speed/Mods/Themes + Final_Report.md
+    ├── 07-Desktop-Visuals-And-Display.ps1 # Auto High-Hz, Oxid Liquid Glass, OLED Wallpaper & Dynamic Fences
     └── 99-Emergency-Rollback.ps1        # Instant 3-tier recovery & rollback script
 ```
 

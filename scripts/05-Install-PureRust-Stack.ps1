@@ -53,8 +53,8 @@ try {
         Write-Output "WinRust $($wrRel.tag_name) SHA-256 verified 100%: $actualHash"
     }
 
-    # Add targeted Defender exclusions for verified official WinRust directories only
-    foreach ($ex in @($wrExe, 'C:\Program Files\WinRust', 'C:\ProgramData\WinRust', 'C:\ProgramData\plugin-launcher')) {
+    # Add targeted Defender exclusions for verified official WinRust & DevCache/Tools paths only (never whole drives)
+    foreach ($ex in @($wrExe, 'C:\Program Files\WinRust', 'C:\ProgramData\WinRust', 'C:\ProgramData\plugin-launcher', $ctx.DevCacheDir, $ctx.ToolsDir)) {
         Add-MpPreference -ExclusionPath $ex -ErrorAction SilentlyContinue
     }
 

@@ -36,9 +36,13 @@ powershell -ExecutionPolicy Bypass -File .\Invoke-SovereignSetup.ps1 -Profile Ga
 ```
 
 ### Useful Optional Flags
+- `-WinRustStyle <style>` — Sets WinRust theme (`oxid` Liquid Glass by default; also supports `dock`, `normal`, `tiling`, `win11-dark`, `ruby`, `lagoon`, etc.).
+- `-WinRustLang <code>` — Sets WinRust interface language (default `en`; supports `en`, `de`, `es`, `fr`, `ja`, `ko`, `pt`, `ru`, `tr`, `uk`, `zh`, `ar`, etc.).
+- `-KeepRefreshRate` — Keeps current monitor Hz instead of upgrading to max native Hz (e.g., 120Hz/144Hz).
+- `-SkipWallpaper` — Keeps your existing wallpaper instead of generating the native OLED Liquid Glass wallpaper.
+- `-SkipFences` — Skips automatic WinRust frosted-glass Desktop Fences grouping.
 - `-IncludeZen` — Also installs `Zen Browser` with enterprise `policies.json` (`uBlock Origin` + `Bitwarden` + AdGuard DoH).
 - `-IncludeZed` — Opt-in installation of the `Zed` Pure-Rust code editor.
-- `-WinRustLang <code>` — Sets WinRust interface language (default `en`; supports `en`, `de`, `es`, `fr`, `ja`, `ko`, `pt`, `ru`, `tr`, `uk`, `zh`, `ar`, etc.).
 - `-SkipDISM` — Skips `DISM` and `SFC` health scans on faster re-runs.
 
 ---

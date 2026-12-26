@@ -70,6 +70,15 @@ Whenever a user drops this repository into you and asks to clean, optimize, or t
   - Generates a **Before vs After Verification Report (`Final_Report.md`)** comparing RAM, `C:` free space, `OneDrive/AI` count (`0`), active `WinRust` components, and all installed Rust binaries.
   - Instructs the user to perform **one clean restart**, and reminds them of `.\scripts\99-Emergency-Rollback.ps1`.
 
+### Phase 6: High-Hz Display, Oxid Liquid Glass UI, Native OLED Wallpaper & Dynamic Desktop Fences
+- Run `.\scripts\07-Desktop-Visuals-And-Display.ps1`:
+  - Automatically upgrades the primary display to its highest supported native refresh rate (e.g., `60Hz -> 120Hz/144Hz`, unless `-KeepRefreshRate` is passed).
+  - Applies **`Oxid` (Liquid Glass GPU Dock)** as the default WinRust visual style (`-WinRustStyle`) with dock space reservation (`topbar-dock-space.txt = 1`).
+  - Cleans ONLY dead/broken `.lnk` desktop shortcuts whose target executable is missing (never touching valid apps or personal folders).
+  - Procedurally generates a native-resolution True-OLED Liquid Glass wallpaper (`PNG` + 24-bit `BMP` synced to `%LOCALAPPDATA%\rs-shell\wallpaper.bmp`), unless `-SkipWallpaper` is passed.
+  - Dynamically generates DPI-aware frosted-glass WinRust **Desktop Fences** (`%APPDATA%\WinRust\fences.txt`) grouping existing apps, folders, and notes plus live `Downloads` & `Tools` mirrors, unless `-SkipFences` is passed.
+  - Reloads `topbar.exe` and `rs-shell.exe` cleanly detached via `Win32_Process` so the full desktop transformation renders immediately.
+
 ---
 
 ## 3. Non-Negotiable Safety Guardrails for Agents

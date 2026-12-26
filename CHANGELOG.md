@@ -2,6 +2,17 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v1.4.0] - 2026-12-26
+
+### Added
+- **Phase 6 (`scripts/07-Desktop-Visuals-And-Display.ps1`) — Complete Visual & Display Transformation:**
+  - **Auto High-Hz Display Upgrade:** Automatically detects and switches the primary display to its maximum native refresh rate (e.g., `60Hz -> 120Hz/144Hz/240Hz`; opt-out via `-KeepRefreshRate`).
+  - **`Oxid` Liquid Glass Default Style:** Configures `WinRust` `oxid` GPU Liquid Glass dock + `topbar-dock-space.txt` by default (customizable across 14 styles via `-WinRustStyle`).
+  - **Procedural Native-Resolution OLED Liquid Glass Wallpaper:** Generates a zero-dependency native-resolution `PNG` + 24-bit `BMP` (`%LOCALAPPDATA%\rs-shell\wallpaper.bmp`) synced to Windows and `rs-shell` (opt-out via `-SkipWallpaper`).
+  - **Dynamic Frosted-Glass Desktop Fences:** Automatically organizes any machine's desktop items into DPI-aware `WinRust` tabbed fences (`Apps & Browsers`, `Projects & Folders`, `Files & Notes`, plus live `Downloads` & `Tools` mirrors) without moving or deleting a single user file (opt-out via `-SkipFences`).
+  - **Dead Desktop Shortcut Cleaner & Detached Shell Reload:** Removes broken `.lnk` targets cleanly and relaunches `topbar.exe` & `rs-shell.exe` detached via `Win32_Process` so desktop visuals render immediately without blank-screen exit glitches.
+- **Targeted Defender Exclusions:** Scopes exclusions strictly to verified `WinRust`, `DevCache`, and `Tools` folders (never full drives).
+
 ## [v1.3.0] - 2026-12-26
 
 ### Added

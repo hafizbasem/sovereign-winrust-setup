@@ -14,10 +14,15 @@
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
     [string]$WinRustLang = 'en',
+    [ValidateSet('oxid', 'dock', 'normal', 'tiling', 'win11-dark', 'win11-light', 'ruby', 'lagoon', 'sakura', 'road', 'terminal', 'win7', 'win7-dark', 'win98')]
+    [string]$WinRustStyle = 'oxid',
     [switch]$AuditOnly,
     [switch]$IncludeAutomation,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
+    [switch]$KeepRefreshRate,
+    [switch]$SkipWallpaper,
+    [switch]$SkipFences,
     [switch]$SkipDISM,
     [string]$HubRoot
 )
@@ -46,10 +51,13 @@ if (-not $ctx.IsAdmin) {
         Write-Output 'Installing gsudo for clean Administrator elevation...'
         winget install -e --id gerardog.gsudo --silent --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Null
     }
-    $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-WinRustLang', $WinRustLang, '-HubRoot', $ctx.HubRoot)
+    $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-WinRustLang', $WinRustLang, '-WinRustStyle', $WinRustStyle, '-HubRoot', $ctx.HubRoot)
     if ($IncludeAutomation) { $passArgs += '-IncludeAutomation' }
     if ($IncludeZen)        { $passArgs += '-IncludeZen' }
     if ($IncludeZed)        { $passArgs += '-IncludeZed' }
+    if ($KeepRefreshRate)   { $passArgs += '-KeepRefreshRate' }
+    if ($SkipWallpaper)     { $passArgs += '-SkipWallpaper' }
+    if ($SkipFences)        { $passArgs += '-SkipFences' }
     if ($SkipDISM)          { $passArgs += '-SkipDISM' }
 
     if (Get-Command gsudo -ErrorAction SilentlyContinue) {
@@ -76,3 +84,9 @@ if ($IncludeZed)        { $p4Args['IncludeZed']        = $true }
 & (Join-Path $scriptsDir '05-Install-PureRust-Stack.ps1') @p4Args
 
 & (Join-Path $scriptsDir '06-Configure-Shell-And-Verify.ps1') -HubRoot $ctx.HubRoot -WinRustLang $WinRustLang
+
+$p6Args = @{ HubRoot = $ctx.HubRoot; WinRustStyle = $WinRustStyle }
+if ($KeepRefreshRate) { $p6Args['KeepRefreshRate'] = $true }
+if ($SkipWallpaper)   { $p6Args['SkipWallpaper']   = $true }
+if ($SkipFences)      { $p6Args['SkipFences']      = $true }
+& (Join-Path $scriptsDir '07-Desktop-Visuals-And-Display.ps1') @p6Args
