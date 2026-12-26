@@ -2,6 +2,14 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v1.5.0] - 2026-12-26
+
+### Added
+- **Full WinRust Ecosystem Activation:**
+  - **Tuned `Oxid` Liquid Glass Shader (`glass.txt`):** Floating Liquid Glass pill (`float=1`, `liquid=1`, `clarity=45`, `tint=28`, `round=75`, live seconds, Mod Store in Start) + fast previews (`topbar-preview-delay=1`), Start tile grid (`topbar-start-grid=1`), pointer-aware Alt+Tab, hidden redundant desktop Recycle Bin (`desktop-bin-hidden.txt`), and modern themed right-click icon menus (`desktop-menu-theme.txt`).
+  - **All 6 Official Verified WinRust Mods:** `window-snap.rhai`, `media-widget.rhai`, `antigravity-status.rhai` (auto-wired with live Antigravity status plugin when Antigravity is detected), `pomodoro.rhai`, `clipboard-history.rhai`, and `resource-monitor.rhai`.
+  - **Native Desktop Background Quick-Menus (`%LOCALAPPDATA%\WinRust\desktop-menu.d\`):** Zero-registry right-click menus for `AI & Dev`, `Pure-Rust Tools`, and `Sovereign System` (plus clean `Open in Antigravity` & `Open in Rio Terminal` folder menus).
+
 ## [v1.4.0] - 2026-12-26
 
 ### Added

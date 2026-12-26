@@ -84,11 +84,58 @@ public class SovereignDisplayHz {
     } catch { Write-Output "Refresh rate check note: $($_.Exception.Message)" }
 }
 
-# 2. Apply WinRust Visual Style (Default: Oxid Liquid Glass GPU Dock) + Dock Space + Themed Icon Menus
+# 2. Apply WinRust Visual Style (Default: Oxid Liquid Glass GPU Dock) + Tuned glass.txt + Themed Icon Menus
 [System.IO.File]::WriteAllText('C:\ProgramData\WinRust\style.txt', $WinRustStyle, $utf8NoBom)
 [System.IO.File]::WriteAllText((Join-Path $roaming 'topbar-dock-space.txt'), '1', $utf8NoBom)
 [System.IO.File]::WriteAllText((Join-Path $wrRoam 'desktop-menu-theme.txt'), '1', $utf8NoBom)
-Write-Output "Configured WinRust visual style: $WinRustStyle (with dock space reservation & modern themed icon menus)."
+[System.IO.File]::WriteAllText((Join-Path $wrRoam 'desktop-bin-hidden.txt'), '1', $utf8NoBom)
+$glassCfg = "liquid=1`ntint=28`nclarity=45`nappearance=2`nsearch=1`ntaskview=1`nbell=1`nfill=0`nfloat=1`nshelf=1`nicon=1`ndock=1`nfavorites=1`nrows=2`ndots=1`nseconds=1`nfont=0`nround=75`nrecent=6`nstore=1`nlook=2`nmostused=1`n"
+[System.IO.File]::WriteAllText('C:\ProgramData\WinRust\glass.txt', $glassCfg, $utf8NoBom)
+Write-Output "Configured WinRust visual style: $WinRustStyle (tuned Liquid Glass shader, dock space, hidden desktop bin & modern themed icon menus)."
+
+# 2a. Create Native WinRust Desktop Background Quick-Menus (%LOCALAPPDATA%\WinRust\desktop-menu.d\*.tsv)
+$menuDir = Join-Path $localApp 'WinRust\desktop-menu.d'
+New-Item -ItemType Directory -Path $menuDir -Force | Out-Null
+$altExe  = (Get-ChildItem (Join-Path $ctx.ToolsDir 'Altair') -Filter '*altair*.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'elevator' } | Select-Object -First 1).FullName
+$ryExe   = (Get-ChildItem (Join-Path $ctx.ToolsDir 'Rustyard') -Filter 'rustyard.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+$menuAi  = @(
+    'AI & Dev',
+    'C:\Windows\System32\cmd.exe',
+    "Open Rio OLED Terminal`t/c`tstart`t`"`"`t`"C:\Program Files\Rio\rio.exe`"",
+    "Open OpenCode (Rio)`t/c`tstart`t`"`"`t`"C:\Program Files\Rio\rio.exe`"`t-e`topencode",
+    "Open CC Switch`t/c`tstart`t`"`"`t`"C:\Program Files\CC Switch\cc-switch.exe`""
+)
+[System.IO.File]::WriteAllText((Join-Path $menuDir '01-ai-dev.tsv'), (($menuAi -join "`n") + "`n"), $utf8NoBom)
+
+$menuTools = @('Pure-Rust Tools', 'C:\Windows\System32\cmd.exe')
+if ($altExe) { $menuTools += "Altair App Store`t/c`tstart`t`"`"`t`"$altExe`"" }
+if ($ryExe)  { $menuTools += "Rustyard Discovery`t/c`tstart`t`"`"`t`"$ryExe`"" }
+$menuTools += "WinRust Disk Analyzer`t/c`tstart`t`"`"`t`"C:\Program Files\winrust-disk\wiztree.exe`""
+$menuTools += "Sniffnet Network Monitor`t/c`tstart`t`"`"`t`"C:\Program Files\Sniffnet\sniffnet.exe`""
+[System.IO.File]::WriteAllText((Join-Path $menuDir '02-rust-tools.tsv'), (($menuTools -join "`n") + "`n"), $utf8NoBom)
+
+$menuSys = @(
+    'Sovereign System',
+    'C:\Windows\System32\cmd.exe',
+    "Update All Packages (Topgrade)`t/c`tstart`t`"`"`t`"C:\Program Files\Rio\rio.exe`"`t-e`ttopgrade",
+    "Oxid Liquid Glass Settings`t/c`tstart`t`"`"`t`"C:\Program Files\topbar\oxid-settings.exe`"",
+    "WinRust Settings`t/c`tstart`t`"`"`t`"C:\Program Files\rust-settings\rust-settings.exe`"",
+    "WinRust Shortcuts`t/c`tstart`t`"`"`t`"C:\Program Files\rust-shortcuts\rust-shortcuts.exe`""
+)
+[System.IO.File]::WriteAllText((Join-Path $menuDir '03-system.tsv'), (($menuSys -join "`n") + "`n"), $utf8NoBom)
+
+# Optional: Wire live Antigravity status plugin when Antigravity config exists
+if ((Test-Path (Join-Path $up '.gemini')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
+    try {
+        $agTmp = Join-Path $ctx.InstallersDir 'winrust-antigravity-status'
+        if (Test-Path $agTmp) { Remove-Item $agTmp -Recurse -Force -ErrorAction SilentlyContinue }
+        git clone --depth 1 https://github.com/Kaankrby/winrust-antigravity-status.git $agTmp 2>$null | Out-Null
+        if (Test-Path (Join-Path $agTmp 'install.ps1')) {
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $agTmp 'install.ps1') 2>$null | Out-Null
+            Write-Output 'Wired live Antigravity status taskbar plugin.'
+        }
+    } catch { Write-Output "Antigravity status plugin note: $($_.Exception.Message)" }
+}
 
 # 2b. Clean dead BleachBit shell entry & register clean 'Open in Rio Terminal' / 'Open in Antigravity' context menu actions
 foreach ($deadCtx in @(

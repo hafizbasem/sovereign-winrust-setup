@@ -106,6 +106,9 @@ $topbarOpts = @{
     'topbar-big-alttab.txt'          = '1'
     'topbar-record-mic.txt'          = '1'
     'topbar-start-all-shortcuts.txt' = '1'
+    'topbar-preview-delay.txt'       = '1'
+    'topbar-start-grid.txt'          = '1'
+    'topbar-alttab-pointer.txt'      = '1'
 }
 foreach ($kv in $topbarOpts.GetEnumerator()) {
     [System.IO.File]::WriteAllText((Join-Path $roamingDir $kv.Key), $kv.Value, $utf8NoBom)
@@ -133,10 +136,10 @@ $searchExcludes = @(
 # Configure starter rust-explorer Favorites color label
 [System.IO.File]::WriteAllText((Join-Path $wrRoamDir 'folder-labels.txt'), ("green`t$($ctx.ToolsDir)`r`n"), $utf8NoBom)
 
-# Install official WinRust mods (window-snap, media-widget, antigravity-status)
+# Install all 6 official verified WinRust mods
 $modsDir = Join-Path $roamingDir 'WinRust\mods'
 New-Item -ItemType Directory -Path $modsDir, (Join-Path $modsDir 'settings') -Force | Out-Null
-foreach ($modFile in @('window-snap.rhai', 'media-widget.rhai', 'antigravity-status.rhai')) {
+foreach ($modFile in @('window-snap.rhai', 'media-widget.rhai', 'antigravity-status.rhai', 'pomodoro.rhai', 'clipboard-history.rhai', 'resource-monitor.rhai')) {
     try {
         $mTxt = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/HuhDept/WinRust/main/mods/$modFile" -TimeoutSec 15
         [System.IO.File]::WriteAllText((Join-Path $modsDir $modFile), $mTxt, $utf8NoBom)
