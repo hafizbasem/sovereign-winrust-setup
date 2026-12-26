@@ -3,6 +3,9 @@
     "DisableTelemetry": true,
     "DisableFirefoxStudies": true,
     "DisablePocket": true,
+    "OfferToSaveLogins": false,
+    "PasswordManagerEnabled": false,
+    "HardwareAcceleration": true,
     "DontCheckDefaultBrowser": false,
     "DNSOverHTTPS": {
       "Enabled": true,

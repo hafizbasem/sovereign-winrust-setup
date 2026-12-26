@@ -23,6 +23,8 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
+# Automatically unblock downloaded GitHub ZIP scripts (removes Zone.Identifier MOTW)
+Get-ChildItem -Path $PSScriptRoot -Filter '*.ps1' -Recurse -ErrorAction SilentlyContinue | Unblock-File -ErrorAction SilentlyContinue
 $scriptsDir = Join-Path $PSScriptRoot 'scripts'
 . (Join-Path $scriptsDir '00-Common.ps1')
 

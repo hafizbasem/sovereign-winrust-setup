@@ -6,6 +6,7 @@
 #Requires -RunAsAdministrator
 param(
     [switch]$OpenSystemRestore,
+    [switch]$ResetDNS,
     [string]$HubRoot
 )
 
@@ -15,7 +16,8 @@ $ctx = Get-SovereignContext -PreferredHub $HubRoot
 
 Write-Banner "EMERGENCY ROLLBACK & RECOVERY"
 
-# Tier 1: Rollback WinRust cleanly if present
+# Tier 1: Stop topbar & rollback WinRust cleanly if present
+Stop-Process -Name 'topbar', 'rs-shell', 'rust-explorer', 'rs-launcher' -Force -ErrorAction SilentlyContinue
 $wrCandidates = @(
     'C:\Program Files\WinRust\WinRust.exe',
     (Join-Path $ctx.InstallersDir 'WinRust.exe')
@@ -28,8 +30,17 @@ foreach ($wr in $wrCandidates) {
     }
 }
 
-# Tier 2: Restore standard Windows Explorer shell & re-enable WSearch/DHCP DNS if requested
+# Tier 2: Restore standard Windows Explorer shell, re-enable Windows Search & optionally reset DNS to DHCP
 Set-RegValueSafe 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' 'Shell' 'explorer.exe' 'String'
+Set-Service -Name WSearch -StartupType Automatic -ErrorAction SilentlyContinue
+Start-Service -Name WSearch -ErrorAction SilentlyContinue
+if ($ResetDNS) {
+    Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.Virtual -eq $false } | ForEach-Object {
+        Set-DnsClientServerAddress -InterfaceAlias $_.Name -ResetServerAddresses -ErrorAction SilentlyContinue
+        Write-Output "Reset DNS to automatic DHCP on adapter: $($_.Name)"
+    }
+    ipconfig /flushdns | Out-Null
+}
 if (-not (Get-Process -Name explorer -ErrorAction SilentlyContinue)) {
     Start-Process explorer.exe
     Write-Output 'Started explorer.exe.'

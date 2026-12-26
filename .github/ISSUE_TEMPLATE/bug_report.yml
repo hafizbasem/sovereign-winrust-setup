@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a script error, WinRust conflict, or OEM compatibility issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly (Arabic or English welcome).
+    validations:
+      required: true
+  - type: input
+    id: os_info
+    attributes:
+      label: Windows Version & Hardware Model
+      placeholder: "e.g. Windows 11 25H2 / HUAWEI MateBook / ASUS ROG / Desktop"
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Which phase failed?
+      options:
+        - "Phase 0: 01-Audit-Machine.ps1"
+        - "Phase 1: 02-Backup-And-Safety.ps1"
+        - "Phase 2: 03-Rescue-And-Eradicate-OneDrive.ps1"
+        - "Phase 3: 04-Core-Repair-Debloat-AI-Purge.ps1"
+        - "Phase 4: 05-Install-PureRust-Stack.ps1"
+        - "Phase 5: 06-Configure-Shell-And-Verify.ps1"
+        - "Emergency Rollback: 99-Emergency-Rollback.ps1"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Log Snippet (from SovereignHub\Logs\)
+      description: Please remove any personal usernames or sensitive paths before pasting.
+      render: powershell

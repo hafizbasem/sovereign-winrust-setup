@@ -1,0 +1,79 @@
+name: CI — PowerShell Lint, Safety & Live Audit
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-windows:
+    name: Validate Scripts, Configs & Live Audit (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 1. Strict PowerShell AST Syntax Validation
+        shell: powershell
+        run: |
+          $errors = 0
+          Get-ChildItem -Filter '*.ps1' -Recurse | ForEach-Object {
+              $tokens = $null; $parseErrors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$parseErrors)
+              if ($parseErrors.Count -gt 0) {
+                  $errors += $parseErrors.Count
+                  Write-Error "Parse error in $($_.Name): $($parseErrors.Message -join '; ')"
+              } else {
+                  Write-Host "PASS AST: $($_.Name) ($($tokens.Count) tokens)"
+              }
+          }
+          if ($errors -gt 0) { exit 1 }
+
+      - name: 2. PSScriptAnalyzer Lint Gate
+        shell: pwsh
+        run: |
+          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $results | Format-Table -AutoSize
+          $hardErrors = @($results | Where-Object { $_.Severity -eq 'Error' })
+          if ($hardErrors.Count -gt 0) {
+              Write-Error "PSScriptAnalyzer found $($hardErrors.Count) error(s)."
+              exit 1
+          }
+          Write-Host "PASS PSScriptAnalyzer: 0 errors ($($results.Count) informational/warning notes)."
+
+      - name: 3. Validate JSON Configs & Scan for Hardcoded Private Paths
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path ./config -Filter '*.json' -Recurse | ForEach-Object {
+              $null = Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+              Write-Host "PASS JSON: $($_.Name)"
+          }
+          $leaks = Get-ChildItem -File -Recurse | Where-Object { $_.FullName -notlike '*\.git\*' -and $_.Name -ne 'ci.yml' } |
+              Select-String -Pattern 'C:\\Users\\progr|S-1-5-21-[0-9]+|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}' -CaseSensitive:$false
+          if ($leaks) {
+              $leaks | ForEach-Object { Write-Error "Potential private leak: $($_.Filename):$($_.LineNumber)" }
+              exit 1
+          }
+          Write-Host "PASS Privacy Scan: 0 hardcoded paths, SIDs, or tokens."
+
+      - name: 4. Live Read-Only Integration Smoke Test (-AuditOnly)
+        shell: powershell
+        run: |
+          $smokeHub = Join-Path $env:TEMP 'sovereign_ci_smoke'
+          .\Invoke-SovereignSetup.ps1 -AuditOnly -HubRoot $smokeHub
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $jsonPath = Join-Path $smokeHub 'machine-profile.json'
+          $mdPath   = Join-Path $smokeHub 'Arabic_Audit_Report.md'
+          if (-not (Test-Path $jsonPath) -or -not (Test-Path $mdPath)) {
+              Write-Error "Missing expected audit artifacts in $smokeHub"
+              exit 1
+          }
+          $profile = Get-Content $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
+          Write-Host "PASS Live Audit => OS: $($profile.OS) | OEM: $($profile.OEMStrategy) | FreeRAM: $($profile.FreeRAM_GB) GB"

@@ -1,0 +1,24 @@
+name: Feature or OEM Support Request
+description: Suggest a new Pure-Rust tool, WinRust mod, or laptop OEM strategy
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to add or improve?
+      description: Explain how it fits the WinRust-First, Zero-Overlap, 100% Pure-Rust philosophy.
+    validations:
+      required: true
+  - type: input
+    id: repo_url
+    attributes:
+      label: Official GitHub Repository URL (if proposing a tool or mod)
+      placeholder: "https://github.com/owner/repo"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Zero-Overlap & Safety Checklist
+      options:
+        - label: Does NOT duplicate a built-in WinRust module
+        - label: Written in Pure Rust (or native tiny BIOS utility for OEM hardware)

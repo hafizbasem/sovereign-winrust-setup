@@ -103,13 +103,15 @@ if ($IncludeChromium) {
 
 if ($Profile -ne 'Minimal') {
     # ==========================================================================
-    # 3. ZERO-OVERLAP 100% PURE-RUST WINGET STACK (ONLY GAPS OUTSIDE WINRUST!)
+    # 3. PREREQUISITES + ZERO-OVERLAP 100% PURE-RUST WINGET STACK
+    #    Includes PowerShell 7 (required by Rio & profile) and Git (required by Delta).
     #    No RustyFiles/Yazi (WinRust rust-explorer), no Argus/bottom (WinRust
     #    rtaskmgr-win32), no WizTree/dua (WinRust Disk), no Oculante (WinRust
-    #    photoview), no Nushell (PowerShell 7 + Rio), no Zed by default (users
-    #    rely on Antigravity/AI IDE + WinRust Notepad; opt-in via -IncludeZed).
+    #    photoview), no Nushell (PowerShell 7 + Rio), no Zed by default (opt-in via -IncludeZed).
     # ==========================================================================
     $wingetPureRust = @(
+        'Microsoft.PowerShell',          # PowerShell 7 (pwsh.exe for Rio OLED terminal & profile)
+        'Git.Git',                       # Git CLI (paired with Rust delta diff pager)
         'raphamorim.rio',                # GPU OLED Terminal (Pure Rust)
         'DEVCOM.JetBrainsMonoNerdFont',  # Terminal Font
         'Starship.Starship',             # Shell Prompt (Pure Rust)
@@ -130,6 +132,9 @@ if ($Profile -ne 'Minimal') {
         'PasteBar.PasteBar'              # Clipboard Manager (Rust + Tauri)
     )
     if ($IncludeZed) { $wingetPureRust += 'ZedIndustries.Zed' }
+    if ($IncludeAutomation -and -not (Get-Command npm -ErrorAction SilentlyContinue)) {
+        $wingetPureRust += 'OpenJS.NodeJS.LTS'
+    }
 
     foreach ($pkg in $wingetPureRust) {
         Write-Output ">>> Installing $pkg ..."
@@ -174,7 +179,7 @@ if ($Profile -ne 'Minimal') {
         }
     } catch { Write-Output "Altair App Store note: $($_.Exception.Message)" }
 
-    # Rustyard (Pure Rust + Iced — Rust App Discovery, `oxidize` & MCP Server)
+    # Rustyard (Pure Rust + Iced — Rust App Discovery, `oxidize` & MCP Server — SHA-256 verified)
     try {
         $ry = Get-GitHubLatestAsset -Repo 'rustyardorg/rustyard' -Pattern 'rustyard-v.*x86_64-pc-windows-msvc\.zip$'
         if ($ry.Asset) {
@@ -182,6 +187,16 @@ if ($Profile -ne 'Minimal') {
             New-Item -ItemType Directory -Path $ryDir -Force | Out-Null
             $zip = Join-Path $ctx.InstallersDir $ry.Asset.name
             Invoke-WebRequest -Uri $ry.Asset.browser_download_url -OutFile $zip -UseBasicParsing -TimeoutSec 120
+            $rySha = $ry.All | Where-Object { $_.name -eq "$($ry.Asset.name).sha256" } | Select-Object -First 1
+            if ($rySha) {
+                $shaFile = Join-Path $ctx.InstallersDir $rySha.name
+                Invoke-WebRequest -Uri $rySha.browser_download_url -OutFile $shaFile -UseBasicParsing -TimeoutSec 30
+                $actual = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+                if ((Get-Content $shaFile -Raw).ToLower() -notmatch $actual) {
+                    throw "SECURITY ABORT: Rustyard SHA-256 mismatch!"
+                }
+                Write-Output "Rustyard $($ry.Tag) SHA-256 verified 100%: $actual"
+            }
             Expand-Archive -Path $zip -DestinationPath $ryDir -Force
             $exe = Get-ChildItem $ryDir -Filter 'rustyard.exe' -Recurse | Select-Object -First 1
             if ($exe) { New-StartMenuShortcut -UserProfile $ctx.UserProfile -ShortcutName 'Rustyard (Rust Discovery & MCP)' -TargetPath $exe.FullName }

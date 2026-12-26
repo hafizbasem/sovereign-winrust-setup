@@ -8,10 +8,23 @@ function Get-SovereignContext {
     $principal = New-Object Security.Principal.WindowsPrincipal($identity)
     $isAdmin = $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
-    # Resolve interactive user profile & SID dynamically (works even when elevated under another token)
+    # Resolve the true interactive logged-in user profile & SID (works even when elevated under a separate Admin account)
     $userProfile = $env:USERPROFILE
     $userName = $env:USERNAME
     $userSid = $identity.User.Value
+    try {
+        $loggedOn = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName
+        if ($loggedOn) {
+            $nt = New-Object System.Security.Principal.NTAccount($loggedOn)
+            $resolvedSid = $nt.Translate([System.Security.Principal.SecurityIdentifier]).Value
+            $profPath = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$resolvedSid" -ErrorAction SilentlyContinue).ProfileImagePath
+            if ($profPath -and (Test-Path $profPath)) {
+                $userSid = $resolvedSid
+                $userProfile = $profPath
+                $userName = ($loggedOn -split '\\')[-1]
+            }
+        }
+    } catch { Write-Verbose "Falling back to current token identity: $($_.Exception.Message)" }
 
     # Auto-detect best hub drive: prefer largest non-C NTFS drive with >= 20 GB free, else C:\SovereignHub
     $hubRoot = $PreferredHub
