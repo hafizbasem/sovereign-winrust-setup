@@ -2,6 +2,18 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v2.1.0] - 2026-12-27
+
+### Added
+- **Phase 7 Day-2 Maintenance & Zero-Remnant Hygiene (`scripts/08-Maintenance-And-Hygiene.ps1` + `-MaintenanceOnly`):**
+  - **Automatic User PATH Hygiene:** Deduplicates entries and prunes non-existent / stale versioned WinGet folders (such as old `ripgrep` or `ffmpeg` portable folders left behind after upgrades). Also wired automatically into Phase 5 (`06-Configure-Shell-And-Verify.ps1`).
+  - **Duplicate Toolchain Deduplicator:** Automatically detects and removes duplicate Per-User installations shadowing System-wide toolchains (e.g., duplicate Per-User `Google Cloud SDK`, reclaiming `650+ MB`) while preserving `%APPDATA%` auth/configs.
+  - **Orphaned App Root Purger (`-PurgeApps`):** Cleans stubborn apps whose `HKCU\...\Uninstall` entries, protocol handlers, Start Menu shortcuts, or `AppData` caches survive standard uninstallers (e.g. `CapCut`), with full `-DryRun` preview support.
+  - **Unified Zero-Pending Updater (`-UpgradeAll`):** Updates WinGet, global `npm` CLIs, native `gcloud components`, and `tealdeer` (`tldr`) cache while strictly preserving SHA-256 hash verification.
+- **Expanded Pure-Rust Terminal CLI Stack (`scripts/05-Install-PureRust-Stack.ps1`):**
+  - Added **`gitui`** (`StephanDilly.gitui`, replaces Go `lazygit`), **`tealdeer`** (`dbrgn.tealdeer`, auto-primed offline `tldr` cache), **`dua-cli`** (`Byron.dua-cli`, interactive terminal disk cleaner), and **`Trippy`** (`FujiApple.Trippy`, live network traceroute TUI).
+  - Added opt-in **`-UseSkim`** switch to install Pure-Rust **`skim`** (`skim-rs/skim`, native Windows MSVC `sk.exe`) as an alternative to Go `fzf`.
+
 ## [v2.0.0] - 2026-12-26
 
 ### Added

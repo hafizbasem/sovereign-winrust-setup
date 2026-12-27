@@ -77,3 +77,11 @@ jobs:
           }
           $profile = Get-Content $jsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
           Write-Host "PASS Live Audit => OS: $($profile.OS) | OEM: $($profile.OEMStrategy) | FreeRAM: $($profile.FreeRAM_GB) GB"
+
+      - name: 5. Live Maintenance Dry-Run Smoke Test
+        shell: powershell
+        run: |
+          $smokeHub = Join-Path $env:TEMP 'sovereign_ci_smoke'
+          .\scripts\08-Maintenance-And-Hygiene.ps1 -CleanPath -DeduplicateToolchains -DryRun -HubRoot $smokeHub
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "PASS Maintenance DryRun completed cleanly."

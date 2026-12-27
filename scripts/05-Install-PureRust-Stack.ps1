@@ -14,6 +14,7 @@ param(
     [switch]$IncludeAutomation,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
+    [switch]$UseSkim,
     [string]$HubRoot
 )
 
@@ -153,6 +154,28 @@ if ($Profile -ne 'Minimal') {
             $out = winget install -e --id $pkg --scope user --silent --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Select-String 'Successfully|already installed'
         }
         Write-Output "   $($out -join ' | ')"
+    }
+
+    # Prime tealdeer (tldr) offline cache immediately so tldr commands work on first run
+    if (Get-Command tldr -ErrorAction SilentlyContinue) {
+        tldr --update 2>&1 | Select-Object -Last 2 | Write-Output
+    }
+
+    # Optional 100% Pure-Rust Fuzzy Finder: skim-rs/skim (native Windows MSVC) instead of Go fzf
+    if ($UseSkim) {
+        try {
+            $sk = Get-GitHubLatestAsset -Repo 'skim-rs/skim' -Pattern 'x86_64-pc-windows-msvc\.zip$'
+            if ($sk.Asset) {
+                $arch = Join-Path $ctx.InstallersDir $sk.Asset.name
+                Invoke-WebRequest -Uri $sk.Asset.browser_download_url -OutFile $arch -UseBasicParsing -TimeoutSec 120
+                $tmp = Join-Path $ctx.InstallersDir 'tmp_skim'
+                New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+                Expand-Archive -Path $arch -DestinationPath $tmp -Force
+                Get-ChildItem $tmp -Recurse -Filter 'sk.exe' | Copy-Item -Destination $ctx.RustBinDir -Force
+                Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+                Write-Output "Installed Pure-Rust skim ($($sk.Tag)) -> $($ctx.RustBinDir)\sk.exe"
+            }
+        } catch { Write-Output "skim note: $($_.Exception.Message)" }
     }
 
     # ==========================================================================

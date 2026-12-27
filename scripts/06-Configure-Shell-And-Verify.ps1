@@ -57,17 +57,32 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
     Write-Output "Wired Git config ($gitCfg) with Rust delta."
 }
 
-# 4. Clean User PATH Update
+# 4. Clean, Deduplicated & Pruned User PATH Update
 $envKey = "$($ctx.UserRegRoot)\Environment"
 $curPath = (Get-ItemProperty -Path $envKey -Name 'Path' -ErrorAction SilentlyContinue).Path
-$parts = @($curPath -split ';' | Where-Object { $_ -and $_.Trim() -ne '' })
+$seenPaths = @{}
+$parts = New-Object System.Collections.Generic.List[string]
+foreach ($pEntry in ($curPath -split ';')) {
+    $t = $pEntry.Trim()
+    if ([string]::IsNullOrWhiteSpace($t)) { continue }
+    $exp = [Environment]::ExpandEnvironmentVariables($t)
+    $key = $exp.TrimEnd('\').ToLowerInvariant()
+    if ($seenPaths.ContainsKey($key)) { continue }
+    if ($exp -notmatch '%' -and -not (Test-Path -LiteralPath $exp)) { continue }
+    $seenPaths[$key] = $true
+    $parts.Add($t)
+}
 $ryExe  = Get-ChildItem (Join-Path $ctx.ToolsDir 'Rustyard') -Filter 'rustyard.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 $altExe = Get-ChildItem (Join-Path $ctx.ToolsDir 'Altair') -Filter '*altair*.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'elevator' } | Select-Object -First 1
 $addDirs = @($ctx.RustBinDir, "$up\.local\bin")
 if ($ryExe)  { $addDirs += $ryExe.DirectoryName }
 if ($altExe) { $addDirs += $altExe.DirectoryName }
 foreach ($ad in $addDirs) {
-    if ((Test-Path $ad) -and ($parts -notcontains $ad)) { $parts += $ad }
+    $adKey = $ad.TrimEnd('\').ToLowerInvariant()
+    if ((Test-Path $ad) -and -not $seenPaths.ContainsKey($adKey)) {
+        $seenPaths[$adKey] = $true
+        $parts.Add($ad)
+    }
 }
 Set-ItemProperty -Path $envKey -Name 'Path' -Value ($parts -join ';')
 

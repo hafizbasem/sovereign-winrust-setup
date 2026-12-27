@@ -10,6 +10,8 @@
     .\Invoke-SovereignSetup.ps1 -Profile Full -IncludeAutomation
 .EXAMPLE
     .\Invoke-SovereignSetup.ps1 -Profile Gaming
+.EXAMPLE
+    .\Invoke-SovereignSetup.ps1 -MaintenanceOnly
 #>
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
@@ -17,9 +19,11 @@ param(
     [ValidateSet('oxid', 'dock', 'normal', 'tiling', 'win11-dark', 'win11-light', 'ruby', 'lagoon', 'sakura', 'road', 'terminal', 'win7', 'win7-dark', 'win98')]
     [string]$WinRustStyle = 'oxid',
     [switch]$AuditOnly,
+    [switch]$MaintenanceOnly,
     [switch]$IncludeAutomation,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
+    [switch]$UseSkim,
     [switch]$KeepRefreshRate,
     [switch]$SkipWallpaper,
     [switch]$SkipFences,
@@ -45,6 +49,11 @@ if ($AuditOnly) {
     exit 0
 }
 
+if ($MaintenanceOnly) {
+    & (Join-Path $scriptsDir '08-Maintenance-And-Hygiene.ps1') -CleanPath -DeduplicateToolchains -UpgradeAll -HubRoot $ctx.HubRoot
+    exit $LASTEXITCODE
+}
+
 # Ensure Administrator privileges (use gsudo if installed, or prompt elevation cleanly)
 if (-not $ctx.IsAdmin) {
     if (-not (Get-Command gsudo -ErrorAction SilentlyContinue)) {
@@ -55,6 +64,7 @@ if (-not $ctx.IsAdmin) {
     if ($IncludeAutomation) { $passArgs += '-IncludeAutomation' }
     if ($IncludeZen)        { $passArgs += '-IncludeZen' }
     if ($IncludeZed)        { $passArgs += '-IncludeZed' }
+    if ($UseSkim)           { $passArgs += '-UseSkim' }
     if ($KeepRefreshRate)   { $passArgs += '-KeepRefreshRate' }
     if ($SkipWallpaper)     { $passArgs += '-SkipWallpaper' }
     if ($SkipFences)        { $passArgs += '-SkipFences' }
@@ -81,6 +91,7 @@ $p4Args = @{ Profile = $Profile; HubRoot = $ctx.HubRoot }
 if ($IncludeAutomation) { $p4Args['IncludeAutomation'] = $true }
 if ($IncludeZen)        { $p4Args['IncludeZen']        = $true }
 if ($IncludeZed)        { $p4Args['IncludeZed']        = $true }
+if ($UseSkim)           { $p4Args['UseSkim']           = $true }
 & (Join-Path $scriptsDir '05-Install-PureRust-Stack.ps1') @p4Args
 
 & (Join-Path $scriptsDir '06-Configure-Shell-And-Verify.ps1') -HubRoot $ctx.HubRoot -WinRustLang $WinRustLang

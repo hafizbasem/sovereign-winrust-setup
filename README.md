@@ -120,7 +120,8 @@ Every built-in module of **`HuhDept/WinRust`** has absolute priority. External P
 | **Dual Complementary Pure-Rust App Stores** | **`Altair App Store`** *(Rust+GPUI)* + **`Rustyard`** *(Rust+Iced)* | Both SHA-256 verified • `Altair` manages all Windows apps (`WinGet`/`Store`/`Scoop`/`GitHub`) + orphan cleaner • `Rustyard` adds `oxidize` discovery + MCP server |
 | **Privacy Browser (100% Chrome Extensions)** | **`Helium Browser`** *(Ungoogled Chromium)* | Zero Google/AI/Crypto bloat • built-in **uBlock Origin** • **100% Chrome Web Store Extensions** • Optional **`Zen Browser`** via `-IncludeZen` |
 | **System & Network Utilities** | `Krokiet` • `Sniffnet` • `rustic` • `ouch` • `sendme` • `Espanso` • `PasteBar` | 100% Pure Rust / Rust+Tauri — Duplicate media cleaner, network monitor, encrypted backup, `.tar.zst/.xz` CLI, Iroh P2P transfer, text expander, clipboard collections |
-| **Terminal, Shell & Dev CLI** | `Rio` (OLED) + `PowerShell 7` + `Starship` + `JetBrainsMono Nerd Font` + `Git` + `delta` + `gitui` + `tealdeer` + `dua-cli` + `Trippy` + `eza` + `fd` + `ripgrep` + `bat` + `zoxide` + `Atuin` + `Yaak` + `xh` + `mise` + `uv` + `topgrade` + `CC-Switch` | Zero extra code editor by default (lean for Antigravity/Cursor/OpenCode users; opt-in to `Zed` via `-IncludeZed`) |
+| **Terminal, Shell & Dev CLI** | `Rio` (OLED) + `PowerShell 7` + `Starship` + `JetBrainsMono Nerd Font` + `Git` + `delta` + `gitui` + `tealdeer` (`tldr`) + `dua-cli` + `Trippy` + `eza` + `fd` + `ripgrep` + `bat` + `zoxide` + `Atuin` + `Yaak` + `xh` + `mise` + `uv` + `topgrade` + `CC-Switch` | Zero extra code editor by default (opt-in `Zed` via `-IncludeZed`) • Optional Pure-Rust fuzzy finder `skim` via `-UseSkim` • Auto-primed offline `tldr` cache |
+| **Day-2 Maintenance & Zero-Remnant Hygiene** | **`scripts/08-Maintenance-And-Hygiene.ps1`** | Prunes dead/stale WinGet PATH entries, deduplicates Per-User vs System toolchains (e.g. duplicate `Google Cloud SDK` saving ~650+ MB), root-purges orphaned apps (`-PurgeApps`), and updates WinGet/npm/`gcloud`/`tldr` with strict SHA-256 verification |
 | **OEM Hardware Control (Auto-Detected)** | **Huawei -> `HwCharge`** • **ASUS -> `G-Helper`** • **Lenovo -> `LLT`** | Verifies live BIOS ACPI-WMI support (`75-80%` battery limit at `0 MB` RAM) before removing vendor bloat while preserving Fn/OSD & Audio |
 
 ---
@@ -142,6 +143,12 @@ powershell -ExecutionPolicy Bypass -File .\Invoke-SovereignSetup.ps1 -Profile Fu
 
 # 4. Gaming-Friendly Mode (preserves Xbox & GameBar services)
 powershell -ExecutionPolicy Bypass -File .\Invoke-SovereignSetup.ps1 -Profile Gaming
+
+# 5. Day-2 Maintenance (PATH Hygiene + Duplicate Toolchain Cleanup + Unified Updater)
+powershell -ExecutionPolicy Bypass -File .\Invoke-SovereignSetup.ps1 -MaintenanceOnly
+
+# 6. Targeted Root Purge for Stubborn Orphaned Apps (with DryRun preview)
+powershell -ExecutionPolicy Bypass -File .\scripts\08-Maintenance-And-Hygiene.ps1 -PurgeApps @('CapCut') -CleanPath -DryRun
 ```
 
 | Flag | Values / Default | Purpose |
@@ -150,9 +157,11 @@ powershell -ExecutionPolicy Bypass -File .\Invoke-SovereignSetup.ps1 -Profile Ga
 | `-WinRustStyle` | `oxid` *(default)* \| `dock` \| `normal` \| `tiling` \| etc. | Sets WinRust desktop/taskbar theme (14 styles supported) |
 | `-WinRustLang` | `en` *(default)* or any WinRust language code | Sets WinRust UI language (`C:\ProgramData\WinRust\lang.txt`) |
 | `-AuditOnly` | Switch | Read-only forensic audit (`Audit_Report.md` + `machine-profile.json`) |
+| `-MaintenanceOnly` | Switch | Runs Phase 7 Day-2 maintenance: PATH hygiene, toolchain deduplication & unified updater |
 | `-IncludeAutomation` | Switch | Installs isolated `@playwright/mcp` + `Patchright` + `Camoufox` on `<Hub>\DevCache` |
 | `-IncludeZen` | Switch | Also installs optional Gecko browser (`Zen Browser` with auto `policies.json`) |
 | `-IncludeZed` | Switch | Opt-in installation of `Zed` Pure-Rust code editor |
+| `-UseSkim` | Switch | Opt-in installation of Pure-Rust `skim` (`sk.exe`) fuzzy finder instead of Go `fzf` |
 | `-KeepRefreshRate` | Switch | Keeps current monitor Hz instead of upgrading to max native Hz |
 | `-SkipWallpaper` | Switch | Keeps existing wallpaper instead of generating the OLED Liquid Glass wallpaper |
 | `-SkipFences` | Switch | Skips automatic WinRust frosted-glass Desktop Fences grouping |
@@ -222,7 +231,7 @@ sovereign-winrust-setup/
 │   ├── QUICK_START.md                   # Step-by-step guide
 │   ├── LAUNCH_KIT.md                    # Reddit / HN / Discord launch kit
 │   └── assets/                          # logo.svg, hero-showcase.png, social-preview.png
-└── scripts/                             # Modular Phase 0–6 + 99-Emergency-Rollback.ps1
+└── scripts/                             # Modular Phase 0–7 (incl. 08-Maintenance-And-Hygiene) + 99-Emergency-Rollback.ps1
 ```
 
 ---
