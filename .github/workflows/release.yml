@@ -37,9 +37,8 @@ jobs:
         run: |
           $tag = $env:GITHUB_REF_NAME
           $zipName = "sovereign-winrust-setup-$tag.zip"
-          $exists = $true
-          try { gh release view $tag | Out-Null } catch { $exists = $false }
-          if ($exists) {
+          gh release view $tag 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
               gh release upload $tag $zipName SHA256SUMS.txt --clobber
           } else {
               gh release create $tag $zipName SHA256SUMS.txt --title "Sovereign-WinRust $tag" --generate-notes
