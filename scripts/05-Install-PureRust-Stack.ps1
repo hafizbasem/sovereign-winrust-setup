@@ -12,6 +12,7 @@
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
     [switch]$IncludeAutomation,
+    [switch]$IncludeOffice,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
     [switch]$UseSkim,
@@ -143,6 +144,15 @@ if ($Profile -ne 'Minimal') {
         'PasteBar.PasteBar'              # Clipboard Manager (Rust + Tauri)
     )
     if ($IncludeZed) { $wingetPureRust += 'ZedIndustries.Zed' }
+    if ($IncludeOffice) {
+        # 100% Pure-Rust ArtCraft Office & PDF Suite (DOCX / PDF / XLSX / PPTX)
+        $wingetPureRust += @(
+            'ArtCraft.WordCraft',
+            'ArtCraft.PdfCraft',
+            'ArtCraft.GridCraft',
+            'ArtCraft.DeckCraft'
+        )
+    }
     if ($IncludeAutomation -and -not (Get-Command npm -ErrorAction SilentlyContinue)) {
         $wingetPureRust += 'OpenJS.NodeJS.LTS'
     }

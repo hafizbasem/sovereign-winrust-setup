@@ -151,14 +151,55 @@ $searchExcludes = @(
 # Configure starter rust-explorer Favorites color label
 [System.IO.File]::WriteAllText((Join-Path $wrRoamDir 'folder-labels.txt'), ("green`t$($ctx.ToolsDir)`r`n"), $utf8NoBom)
 
-# Install all 6 official verified WinRust mods
+# Install all 6 official verified WinRust mods (+ agent-status.rhai when Claude Code CLI is present)
 $modsDir = Join-Path $roamingDir 'WinRust\mods'
 New-Item -ItemType Directory -Path $modsDir, (Join-Path $modsDir 'settings') -Force | Out-Null
-foreach ($modFile in @('window-snap.rhai', 'media-widget.rhai', 'antigravity-status.rhai', 'pomodoro.rhai', 'clipboard-history.rhai', 'resource-monitor.rhai')) {
+$modList = @('window-snap.rhai', 'media-widget.rhai', 'antigravity-status.rhai', 'pomodoro.rhai', 'clipboard-history.rhai', 'resource-monitor.rhai')
+if (Get-Command claude -ErrorAction SilentlyContinue) { $modList += 'agent-status.rhai' }
+foreach ($modFile in $modList) {
     try {
         $mTxt = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/HuhDept/WinRust/main/mods/$modFile" -TimeoutSec 15
         [System.IO.File]::WriteAllText((Join-Path $modsDir $modFile), $mTxt, $utf8NoBom)
     } catch { Write-Output "WinRust mod $modFile note: $($_.Exception.Message)" }
+}
+
+# Register clean HKCU OpenWith/default file associations for WinRust + optional ArtCraft Pure-Rust Office suite
+$uClasses = "$($ctx.UserRegRoot)\Software\Classes"
+function Set-SovereignFileAssoc {
+    param([string]$ProgId, [string]$FriendlyName, [string]$ExePath, [string[]]$Extensions, [string]$ArgsTemplate = '"%1"')
+    if (-not (Test-Path -LiteralPath $ExePath)) { return }
+    $cmdVal = "`"$ExePath`" $ArgsTemplate"
+    New-Item -Path "$uClasses\$ProgId\DefaultIcon" -Force | Out-Null
+    New-Item -Path "$uClasses\$ProgId\shell\open\command" -Force | Out-Null
+    Set-ItemProperty -Path "$uClasses\$ProgId" -Name '(default)' -Value $FriendlyName
+    Set-ItemProperty -Path "$uClasses\$ProgId\DefaultIcon" -Name '(default)' -Value "`"$ExePath`",0"
+    Set-ItemProperty -Path "$uClasses\$ProgId\shell\open\command" -Name '(default)' -Value $cmdVal
+    $exeName = Split-Path $ExePath -Leaf
+    New-Item -Path "$uClasses\Applications\$exeName\SupportedTypes" -Force | Out-Null
+    New-Item -Path "$uClasses\Applications\$exeName\shell\open\command" -Force | Out-Null
+    Set-ItemProperty -Path "$uClasses\Applications\$exeName" -Name 'FriendlyAppName' -Value $FriendlyName
+    Set-ItemProperty -Path "$uClasses\Applications\$exeName\shell\open\command" -Name '(default)' -Value $cmdVal
+    foreach ($ext in $Extensions) {
+        Set-ItemProperty -Path "$uClasses\Applications\$exeName\SupportedTypes" -Name $ext -Value ''
+        New-Item -Path "$uClasses\$ext\OpenWithProgids" -Force | Out-Null
+        Set-ItemProperty -Path "$uClasses\$ext\OpenWithProgids" -Name $ProgId -Value ([byte[]]@()) -Type Binary -ErrorAction SilentlyContinue
+        $uc = (Get-ItemProperty "$($ctx.UserRegRoot)\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\$ext\UserChoice" -ErrorAction SilentlyContinue).ProgId
+        if (-not $uc) { Set-ItemProperty -Path "$uClasses\$ext" -Name '(default)' -Value $ProgId }
+    }
+}
+Set-SovereignFileAssoc -ProgId 'WinRust.PhotoView.Img' -FriendlyName 'WinRust PhotoView' -ExePath 'C:\Program Files\photoview\photoview.exe' -Extensions @('.png', '.jpg', '.jpeg', '.webp', '.bmp', '.gif')
+Set-SovereignFileAssoc -ProgId 'WinRust.WinTools.Text' -FriendlyName 'WinRust Notepad'   -ExePath 'C:\Program Files\wintools\wintools.exe' -Extensions @('.txt', '.log') -ArgsTemplate 'notepad "%1"'
+Set-SovereignFileAssoc -ProgId 'WinRust.Explorer.Zip'  -FriendlyName 'WinRust Explorer ZIP' -ExePath 'C:\Program Files\rust-explorer\rust-explorer.exe' -Extensions @('.zip', '.7z', '.rar')
+foreach ($art in @(
+    @{ Name = 'wordcraft'; Prog = 'ArtCraft.WordCraft.Doc'; Title = 'WordCraft (Pure-Rust DOCX Editor)'; Exts = @('.docx', '.doc', '.odt', '.rtf', '.md') },
+    @{ Name = 'pdfcraft';  Prog = 'ArtCraft.PdfCraft.Pdf';  Title = 'PdfCraft (Pure-Rust PDF Editor)';   Exts = @('.pdf') },
+    @{ Name = 'gridcraft'; Prog = 'ArtCraft.GridCraft.Xls'; Title = 'GridCraft (Pure-Rust Spreadsheet)'; Exts = @('.xlsx', '.csv') },
+    @{ Name = 'deckcraft'; Prog = 'ArtCraft.DeckCraft.Ppt'; Title = 'DeckCraft (Pure-Rust Slides)';      Exts = @('.pptx') }
+)) {
+    $artExe = Get-ChildItem "$up\AppData\Local\Programs\ArtCraft", 'C:\Program Files\ArtCraft' -Filter "$($art.Name).exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($artExe) {
+        Set-SovereignFileAssoc -ProgId $art.Prog -FriendlyName $art.Title -ExePath $artExe.FullName -Extensions $art.Exts
+    }
 }
 
 # Install 12 official WinRust themes (Mist Teal Light/Dark + 10 Resource Colors)

@@ -2,6 +2,16 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v2.2.0] - 2026-12-28
+
+### Added
+- **Optional 100% Pure-Rust Office & PDF Suite (`-IncludeOffice`):**
+  - Installs **`ArtCraft.WordCraft`** (`.docx`/`.doc`/`.odt`/`.rtf`/`.md`), **`ArtCraft.PdfCraft`** (`.pdf`), **`ArtCraft.GridCraft`** (`.xlsx`/`.csv`), and **`ArtCraft.DeckCraft`** (`.pptx`) via WinGet with zero Electron/telemetry.
+- **Clean `HKCU` File Associations & Open-With Integration (`scripts/06-Configure-Shell-And-Verify.ps1`):**
+  - Registers `WordCraft`, `PdfCraft`, `GridCraft`, `DeckCraft`, `WinRust PhotoView`, `WinRust Notepad`, and `rust-explorer` ZIP/7z/RAR handlers automatically (setting direct defaults wherever Windows 11 `UserChoice` permits).
+- **Verified Claude Code Status Mod Auto-Install:**
+  - Automatically installs the moderator-signed **`agent-status.rhai`** WinRust mod when the `claude` CLI is detected.
+
 ## [v2.1.0] - 2026-12-27
 
 ### Added

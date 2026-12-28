@@ -122,6 +122,7 @@ Every built-in module of **`HuhDept/WinRust`** has absolute priority. External P
 | **System & Network Utilities** | `Krokiet` • `Sniffnet` • `rustic` • `ouch` • `sendme` • `Espanso` • `PasteBar` | 100% Pure Rust / Rust+Tauri — Duplicate media cleaner, network monitor, encrypted backup, `.tar.zst/.xz` CLI, Iroh P2P transfer, text expander, clipboard collections |
 | **Terminal, Shell & Dev CLI** | `Rio` (OLED) + `PowerShell 7` + `Starship` + `JetBrainsMono Nerd Font` + `Git` + `delta` + `gitui` + `tealdeer` (`tldr`) + `dua-cli` + `Trippy` + `eza` + `fd` + `ripgrep` + `bat` + `zoxide` + `Atuin` + `Yaak` + `xh` + `mise` + `uv` + `topgrade` + `CC-Switch` | Zero extra code editor by default (opt-in `Zed` via `-IncludeZed`) • Optional Pure-Rust fuzzy finder `skim` via `-UseSkim` • Auto-primed offline `tldr` cache |
 | **Day-2 Maintenance & Zero-Remnant Hygiene** | **`scripts/08-Maintenance-And-Hygiene.ps1`** | Prunes dead/stale WinGet PATH entries, deduplicates Per-User vs System toolchains (e.g. duplicate `Google Cloud SDK` saving ~650+ MB), root-purges orphaned apps (`-PurgeApps`), and updates WinGet/npm/`gcloud`/`tldr` with strict SHA-256 verification |
+| **Pure-Rust Office & PDF Suite (`-IncludeOffice`)** | **`ArtCraft` (`WordCraft` · `PdfCraft` · `GridCraft` · `DeckCraft`)** | Optional 100% Pure-Rust `.docx` / `.pdf` / `.xlsx` / `.pptx` suite via WinGet + automatic clean `HKCU` file associations (plus `PhotoView`, `WinRust Notepad` & `rust-explorer` ZIP handlers) |
 | **OEM Hardware Control (Auto-Detected)** | **Huawei -> `HwCharge`** • **ASUS -> `G-Helper`** • **Lenovo -> `LLT`** | Verifies live BIOS ACPI-WMI support (`75-80%` battery limit at `0 MB` RAM) before removing vendor bloat while preserving Fn/OSD & Audio |
 
 ---
@@ -159,6 +160,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\08-Maintenance-And-Hygiene.ps
 | `-AuditOnly` | Switch | Read-only forensic audit (`Audit_Report.md` + `machine-profile.json`) |
 | `-MaintenanceOnly` | Switch | Runs Phase 7 Day-2 maintenance: PATH hygiene, toolchain deduplication & unified updater |
 | `-IncludeAutomation` | Switch | Installs isolated `@playwright/mcp` + `Patchright` + `Camoufox` on `<Hub>\DevCache` |
+| `-IncludeOffice` | Switch | Installs 100% Pure-Rust `ArtCraft` Office & PDF suite (`WordCraft`, `PdfCraft`, `GridCraft`, `DeckCraft`) + clean file associations |
 | `-IncludeZen` | Switch | Also installs optional Gecko browser (`Zen Browser` with auto `policies.json`) |
 | `-IncludeZed` | Switch | Opt-in installation of `Zed` Pure-Rust code editor |
 | `-UseSkim` | Switch | Opt-in installation of Pure-Rust `skim` (`sk.exe`) fuzzy finder instead of Go `fzf` |

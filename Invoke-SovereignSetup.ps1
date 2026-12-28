@@ -21,6 +21,7 @@ param(
     [switch]$AuditOnly,
     [switch]$MaintenanceOnly,
     [switch]$IncludeAutomation,
+    [switch]$IncludeOffice,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
     [switch]$UseSkim,
@@ -62,6 +63,7 @@ if (-not $ctx.IsAdmin) {
     }
     $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-WinRustLang', $WinRustLang, '-WinRustStyle', $WinRustStyle, '-HubRoot', $ctx.HubRoot)
     if ($IncludeAutomation) { $passArgs += '-IncludeAutomation' }
+    if ($IncludeOffice)     { $passArgs += '-IncludeOffice' }
     if ($IncludeZen)        { $passArgs += '-IncludeZen' }
     if ($IncludeZed)        { $passArgs += '-IncludeZed' }
     if ($UseSkim)           { $passArgs += '-UseSkim' }
@@ -89,6 +91,7 @@ if ($SkipDISM) { $p3Args['SkipDISM'] = $true }
 
 $p4Args = @{ Profile = $Profile; HubRoot = $ctx.HubRoot }
 if ($IncludeAutomation) { $p4Args['IncludeAutomation'] = $true }
+if ($IncludeOffice)     { $p4Args['IncludeOffice']     = $true }
 if ($IncludeZen)        { $p4Args['IncludeZen']        = $true }
 if ($IncludeZed)        { $p4Args['IncludeZed']        = $true }
 if ($UseSkim)           { $p4Args['UseSkim']           = $true }
