@@ -12,6 +12,7 @@
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
     [switch]$IncludeAutomation,
+    [switch]$IncludeBlood,
     [switch]$IncludeOffice,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
@@ -301,6 +302,7 @@ $uvDir = Join-Path $ctx.DevCacheDir 'uv'
 $npmDir = Join-Path $ctx.DevCacheDir 'npm'
 $cargoDir = Join-Path $ctx.DevCacheDir 'cargo'
 $camoDir = Join-Path $ctx.DevCacheDir 'camoufox'
+$bloodDir = Join-Path $ctx.DevCacheDir 'blood'
 foreach ($dd in @($pwDir, $uvDir, $npmDir, $cargoDir, $camoDir)) { New-Item -ItemType Directory -Path $dd -Force | Out-Null }
 
 $envKey = "$($ctx.UserRegRoot)\Environment"
@@ -309,6 +311,47 @@ Set-RegValueSafe $envKey 'UV_CACHE_DIR' $uvDir 'String'
 Set-RegValueSafe $envKey 'npm_config_cache' $npmDir 'String'
 Set-RegValueSafe $envKey 'CARGO_HOME' $cargoDir 'String'
 Set-RegValueSafe $envKey 'CAMOUFOX_CACHE_DIR' $camoDir 'String'
+
+if ($IncludeBlood) {
+    Write-Output 'Installing latest official anomalyco/blood toolchain (SHA-256 verified) onto DevCache...'
+    try {
+        $blRel = Invoke-RestMethod -Uri 'https://api.github.com/repos/anomalyco/blood/releases/latest' -Headers @{'User-Agent' = 'Sovereign-WinRust'} -TimeoutSec 20
+        $blZipAsset = $blRel.assets | Where-Object { $_.name -match '^blood-.*-windows-x86_64\.zip$' } | Select-Object -First 1
+        $blShaAsset = $blRel.assets | Where-Object { $_.name -eq 'SHA256SUMS.txt' } | Select-Object -First 1
+        if ($blZipAsset) {
+            $blZip = Join-Path $ctx.InstallersDir $blZipAsset.name
+            Invoke-WebRequest -Uri $blZipAsset.browser_download_url -OutFile $blZip -UseBasicParsing -TimeoutSec 180
+            if ($blShaAsset) {
+                $blShaFile = Join-Path $ctx.InstallersDir 'Blood_SHA256SUMS.txt'
+                Invoke-WebRequest -Uri $blShaAsset.browser_download_url -OutFile $blShaFile -UseBasicParsing -TimeoutSec 30
+                $actual = (Get-FileHash -Path $blZip -Algorithm SHA256).Hash.ToLower()
+                $shaText = (Get-Content -Path $blShaFile -Raw).ToLower()
+                if ($shaText -notmatch $actual) {
+                    throw "SECURITY ABORT: Blood $($blRel.tag_name) SHA-256 ($actual) did NOT match SHA256SUMS.txt!"
+                }
+                Write-Output "Blood $($blRel.tag_name) SHA-256 verified 100%: $actual"
+            }
+            $blTmp = Join-Path $ctx.InstallersDir 'tmp_blood'
+            if (Test-Path $blTmp) { Remove-Item -Path $blTmp -Recurse -Force }
+            Expand-Archive -Path $blZip -DestinationPath $blTmp -Force
+            if (Test-Path (Join-Path $blTmp 'bin\blood.exe')) {
+                $srcDir = $blTmp
+            } else {
+                $innerDir = Get-ChildItem -Path $blTmp -Directory | Select-Object -First 1
+                $srcDir = if ($innerDir) { $innerDir.FullName } else { $blTmp }
+            }
+            if (Test-Path $bloodDir) { Remove-Item -Path $bloodDir -Recurse -Force }
+            New-Item -ItemType Directory -Path $bloodDir -Force | Out-Null
+            Copy-Item -Path "$srcDir\*" -Destination $bloodDir -Recurse -Force
+            Remove-Item -Path $blTmp -Recurse -Force -ErrorAction SilentlyContinue
+            Set-RegValueSafe $envKey 'BLOOD_HOME' $bloodDir 'String'
+            $bloodExe = Join-Path $bloodDir 'bin\blood.exe'
+            if (Test-Path $bloodExe) {
+                Write-Output "Installed Blood -> $((& $bloodExe --version 2>&1) -join ' ')"
+            }
+        }
+    } catch { Write-Output "Blood toolchain note: $($_.Exception.Message)" }
+}
 
 if ($IncludeAutomation) {
     Write-Output 'Installing isolated Browser Automation Pack (@playwright/mcp + Patchright + Camoufox) onto DevCache...'

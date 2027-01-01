@@ -85,6 +85,17 @@ $powerScheme = (powercfg /getactivescheme)
 $devMode = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock').AllowDevelopmentWithoutDevLicense
 $hasWinGet = [bool](Get-Command winget -ErrorAction SilentlyContinue)
 $hasGsudo = [bool](Get-Command gsudo -ErrorAction SilentlyContinue)
+$winRustVersion = if (Test-Path 'C:\Program Files\WinRust\version.txt') { (Get-Content 'C:\Program Files\WinRust\version.txt' -Raw -ErrorAction SilentlyContinue).Trim() } else { 'not-installed' }
+$bloodExePath = $null
+$bloodCmd = Get-Command blood -ErrorAction SilentlyContinue
+if ($bloodCmd) {
+    $bloodExePath = $bloodCmd.Source
+} else {
+    $hubBloodExe = Join-Path $ctx.DevCacheDir 'blood\bin\blood.exe'
+    if (Test-Path $hubBloodExe) { $bloodExePath = $hubBloodExe }
+}
+$hasBlood = [bool]$bloodExePath
+$bloodVersion = if ($hasBlood) { ((& $bloodExePath --version 2>&1) | Select-Object -First 1) } else { 'not-installed' }
 
 $profileObj = [PSCustomObject]@{
     AuditDate      = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
@@ -118,6 +129,9 @@ $profileObj = [PSCustomObject]@{
     TopProcesses   = $topProcs
     HasWinGet      = $hasWinGet
     HasGsudo       = $hasGsudo
+    WinRustVersion = $winRustVersion
+    HasBlood       = $hasBlood
+    BloodVersion   = "$bloodVersion"
 }
 
 $jsonPath = Join-Path $ctx.HubRoot 'machine-profile.json'
@@ -149,6 +163,7 @@ $reportMd = @"
 | **Windows Shell & OEM Bloat Footprint** | **$shellBloatMB MB** *(active `svchost` count: $svchostCount)* |
 | **Power Scheme & Developer Mode** | ``$powerScheme`` • `DevMode = $devMode` |
 | **Current DNS Servers** | ``$dnsNow`` |
+| **WinRust / Blood Toolchain** | WinRust: ``$winRustVersion`` • Blood: ``$bloodVersion`` |
 
 ## 2. Storage Volumes
 | Drive | File System | Total Size | Free Space |

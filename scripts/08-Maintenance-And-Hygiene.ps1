@@ -222,6 +222,58 @@ if ($UpgradeAll) {
             Write-Output ">>> Refreshing tealdeer (tldr) offline cache..."
             tldr --update 2>&1 | Write-Output
         }
+
+        # Upgrade Blood compiler if installed under Hub\DevCache\blood (SHA-256 verified)
+        $bloodDir = Join-Path $ctx.DevCacheDir 'blood'
+        $bloodExe = Join-Path $bloodDir 'bin\blood.exe'
+        if (Test-Path $bloodExe) {
+            Write-Output ">>> Checking anomalyco/blood compiler update (SHA-256 verified)..."
+            try {
+                $curBlood = ((& $bloodExe --version 2>&1) | Select-Object -First 1)
+                $blRel = Invoke-RestMethod -Uri 'https://api.github.com/repos/anomalyco/blood/releases/latest' -Headers @{'User-Agent' = 'Sovereign-WinRust'} -TimeoutSec 20
+                $latestVer = $blRel.tag_name.TrimStart('v')
+                if ($curBlood -notmatch [regex]::Escape($latestVer)) {
+                    $blZipAsset = $blRel.assets | Where-Object { $_.name -match '^blood-.*-windows-x86_64\.zip$' } | Select-Object -First 1
+                    $blShaAsset = $blRel.assets | Where-Object { $_.name -eq 'SHA256SUMS.txt' } | Select-Object -First 1
+                    if ($blZipAsset) {
+                        $blZip = Join-Path $ctx.InstallersDir $blZipAsset.name
+                        $ProgressPreference = 'SilentlyContinue'
+                        Invoke-WebRequest -Uri $blZipAsset.browser_download_url -OutFile $blZip -UseBasicParsing -TimeoutSec 180
+                        if ($blShaAsset) {
+                            $blShaFile = Join-Path $ctx.InstallersDir 'Blood_SHA256SUMS.txt'
+                            Invoke-WebRequest -Uri $blShaAsset.browser_download_url -OutFile $blShaFile -UseBasicParsing -TimeoutSec 30
+                            $actual = (Get-FileHash -Path $blZip -Algorithm SHA256).Hash.ToLower()
+                            if ((Get-Content -Path $blShaFile -Raw).ToLower() -notmatch $actual) {
+                                throw "SECURITY ABORT: Blood $($blRel.tag_name) SHA-256 mismatch!"
+                            }
+                        }
+                        $blTmp = Join-Path $ctx.InstallersDir 'tmp_blood_upgrade'
+                        if (Test-Path $blTmp) { Remove-Item -Path $blTmp -Recurse -Force }
+                        Expand-Archive -Path $blZip -DestinationPath $blTmp -Force
+                        if (Test-Path (Join-Path $blTmp 'bin\blood.exe')) {
+                            $srcDir = $blTmp
+                        } else {
+                            $innerDir = Get-ChildItem -Path $blTmp -Directory | Select-Object -First 1
+                            $srcDir = if ($innerDir) { $innerDir.FullName } else { $blTmp }
+                        }
+                        Remove-Item -Path $bloodDir -Recurse -Force
+                        New-Item -ItemType Directory -Path $bloodDir -Force | Out-Null
+                        Copy-Item -Path "$srcDir\*" -Destination $bloodDir -Recurse -Force
+                        Remove-Item -Path $blTmp -Recurse -Force -ErrorAction SilentlyContinue
+                        Write-Output "Upgraded Blood -> $((& $bloodExe --version 2>&1) -join ' ')"
+                    }
+                } else {
+                    Write-Output "Blood is already up to date ($curBlood)."
+                }
+            } catch { Write-Output "Blood upgrade note: $($_.Exception.Message)" }
+        }
+
+        # Prune stale WinRust selfhang-*.dmp crash dumps if present
+        $wrRoaming = Join-Path $ctx.UserProfile 'AppData\Roaming\WinRust'
+        Get-ChildItem -Path $wrRoaming -Filter 'selfhang-*.dmp' -ErrorAction SilentlyContinue | ForEach-Object {
+            Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+            Write-Output "Pruned stale WinRust crash dump: $($_.Name)"
+        }
     }
 }
 

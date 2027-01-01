@@ -1,0 +1,5 @@
+Package {
+    name: "sovereign_policy_spec"
+    version: "2.3.0"
+    caps: []
+}

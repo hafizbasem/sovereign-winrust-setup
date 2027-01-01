@@ -16,11 +16,12 @@
 param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
     [string]$WinRustLang = 'en',
-    [ValidateSet('oxid', 'dock', 'normal', 'tiling', 'win11-dark', 'win11-light', 'ruby', 'lagoon', 'sakura', 'road', 'terminal', 'win7', 'win7-dark', 'win98')]
+    [ValidateSet('oxid', 'dock', 'normal', 'tiling', 'win11-dark', 'win11-light', 'ruby', 'lagoon', 'sakura', 'road', 'terminal', 'win7', 'win7-dark', 'win98', 'caelestia')]
     [string]$WinRustStyle = 'oxid',
     [switch]$AuditOnly,
     [switch]$MaintenanceOnly,
     [switch]$IncludeAutomation,
+    [switch]$IncludeBlood,
     [switch]$IncludeOffice,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
@@ -63,6 +64,7 @@ if (-not $ctx.IsAdmin) {
     }
     $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-WinRustLang', $WinRustLang, '-WinRustStyle', $WinRustStyle, '-HubRoot', $ctx.HubRoot)
     if ($IncludeAutomation) { $passArgs += '-IncludeAutomation' }
+    if ($IncludeBlood)      { $passArgs += '-IncludeBlood' }
     if ($IncludeOffice)     { $passArgs += '-IncludeOffice' }
     if ($IncludeZen)        { $passArgs += '-IncludeZen' }
     if ($IncludeZed)        { $passArgs += '-IncludeZed' }
@@ -91,6 +93,7 @@ if ($SkipDISM) { $p3Args['SkipDISM'] = $true }
 
 $p4Args = @{ Profile = $Profile; HubRoot = $ctx.HubRoot }
 if ($IncludeAutomation) { $p4Args['IncludeAutomation'] = $true }
+if ($IncludeBlood)      { $p4Args['IncludeBlood']      = $true }
 if ($IncludeOffice)     { $p4Args['IncludeOffice']     = $true }
 if ($IncludeZen)        { $p4Args['IncludeZen']        = $true }
 if ($IncludeZed)        { $p4Args['IncludeZed']        = $true }

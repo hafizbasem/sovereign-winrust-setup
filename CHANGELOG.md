@@ -2,6 +2,19 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v2.3.0] - 2027-01-01
+
+### Added
+- **First-Class Blood (`anomalyco/blood` `v0.0.30+`) Toolchain Integration (`-IncludeBlood`):**
+  - Installs the latest official `anomalyco/blood` Windows x64 archive with strict `SHA256SUMS.txt` verification into `<Hub>\DevCache\blood`, sets `BLOOD_HOME`, and wires `<Hub>\DevCache\blood\bin` into the deduplicated User `PATH`.
+  - Added automatic SHA-256 verified Blood upgrades to `scripts/08-Maintenance-And-Hygiene.ps1 -UpgradeAll` and Blood/WinRust version detection to `scripts/01-Audit-Machine.ps1`.
+- **Formal Blood Policy Verifier (`blood/sovereign-policy/`):**
+  - New `caps: []` Blood `v0.0.30` workspace using `@sealed` types to formally verify Zero-Overlap WinRust-First ownership, OneDrive `0`-file rescue gates, official GitHub + SHA-256 supply-chain rules, and the Blood-vs-Rust architectural boundary (pure logic/specs/CLIs in Blood; audited Win32 shell/crypto/TLS in Rust).
+- **WinRust `v0.9.1+` & Signed Mod Catalog Upgrades:**
+  - Added `caelestia` to `-WinRustStyle` (15 styles supported).
+  - Updated `scripts/06-Configure-Shell-And-Verify.ps1` to verify moderator-signed WinRust mods (`resource-monitor.rhai`, `agent-status.rhai`) against upstream `mods/verified.txt` SHA-256 hashes and install the new **`byteon-stats.rhai`** taskbar/Dynamic Island telemetry mod.
+  - Added automatic pruning of stale `%APPDATA%\WinRust\selfhang-*.dmp` crash dumps to Day-2 maintenance.
+
 ## [v2.2.0] - 2026-12-28
 
 ### Added

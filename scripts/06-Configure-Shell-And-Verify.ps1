@@ -74,9 +74,11 @@ foreach ($pEntry in ($curPath -split ';')) {
 }
 $ryExe  = Get-ChildItem (Join-Path $ctx.ToolsDir 'Rustyard') -Filter 'rustyard.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 $altExe = Get-ChildItem (Join-Path $ctx.ToolsDir 'Altair') -Filter '*altair*.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'elevator' } | Select-Object -First 1
+$bloodBin = Join-Path $ctx.DevCacheDir 'blood\bin'
 $addDirs = @($ctx.RustBinDir, "$up\.local\bin")
-if ($ryExe)  { $addDirs += $ryExe.DirectoryName }
-if ($altExe) { $addDirs += $altExe.DirectoryName }
+if ($ryExe)    { $addDirs += $ryExe.DirectoryName }
+if ($altExe)   { $addDirs += $altExe.DirectoryName }
+if (Test-Path $bloodBin) { $addDirs += $bloodBin }
 foreach ($ad in $addDirs) {
     $adKey = $ad.TrimEnd('\').ToLowerInvariant()
     if ((Test-Path $ad) -and -not $seenPaths.ContainsKey($adKey)) {
@@ -151,15 +153,34 @@ $searchExcludes = @(
 # Configure starter rust-explorer Favorites color label
 [System.IO.File]::WriteAllText((Join-Path $wrRoamDir 'folder-labels.txt'), ("green`t$($ctx.ToolsDir)`r`n"), $utf8NoBom)
 
-# Install all 6 official verified WinRust mods (+ agent-status.rhai when Claude Code CLI is present)
+# Install official WinRust mods (+ verified.txt SHA-256 check for moderator-signed mods + byteon-stats.rhai + agent-status.rhai when Claude CLI is present)
 $modsDir = Join-Path $roamingDir 'WinRust\mods'
 New-Item -ItemType Directory -Path $modsDir, (Join-Path $modsDir 'settings') -Force | Out-Null
-$modList = @('window-snap.rhai', 'media-widget.rhai', 'antigravity-status.rhai', 'pomodoro.rhai', 'clipboard-history.rhai', 'resource-monitor.rhai')
+$verifiedMap = @{}
+try {
+    $verTxt = Invoke-RestMethod -Uri 'https://raw.githubusercontent.com/HuhDept/WinRust/main/mods/verified.txt' -TimeoutSec 15
+    foreach ($line in ($verTxt -split "`r?`n")) {
+        if ($line -match '^([0-9a-fA-F]{64})\s+(\S+)$') {
+            $verifiedMap[$matches[2]] = $matches[1].ToLowerInvariant()
+        }
+    }
+} catch { Write-Output "WinRust verified.txt note: $($_.Exception.Message)" }
+
+$modList = @('window-snap.rhai', 'media-widget.rhai', 'antigravity-status.rhai', 'pomodoro.rhai', 'clipboard-history.rhai', 'resource-monitor.rhai', 'byteon-stats.rhai')
 if (Get-Command claude -ErrorAction SilentlyContinue) { $modList += 'agent-status.rhai' }
 foreach ($modFile in $modList) {
     try {
-        $mTxt = Invoke-RestMethod -Uri "https://raw.githubusercontent.com/HuhDept/WinRust/main/mods/$modFile" -TimeoutSec 15
-        [System.IO.File]::WriteAllText((Join-Path $modsDir $modFile), $mTxt, $utf8NoBom)
+        $resp = Invoke-WebRequest -Uri "https://raw.githubusercontent.com/HuhDept/WinRust/main/mods/$modFile" -UseBasicParsing -TimeoutSec 15
+        $bytes = if ($resp.Content -is [string]) { [System.Text.Encoding]::UTF8.GetBytes($resp.Content) } else { [byte[]]$resp.Content }
+        if ($verifiedMap.ContainsKey($modFile)) {
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            $actualHash = ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLowerInvariant()
+            if ($actualHash -ne $verifiedMap[$modFile]) {
+                Write-Output "SECURITY SKIP: WinRust mod $modFile SHA-256 mismatch ($actualHash != $($verifiedMap[$modFile]))"
+                continue
+            }
+        }
+        [System.IO.File]::WriteAllBytes((Join-Path $modsDir $modFile), $bytes)
     } catch { Write-Output "WinRust mod $modFile note: $($_.Exception.Message)" }
 }
 

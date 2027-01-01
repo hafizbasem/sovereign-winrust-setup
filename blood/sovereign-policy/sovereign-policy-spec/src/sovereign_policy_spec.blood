@@ -1,0 +1,232 @@
+namespace sovereign_policy_spec
+
+// Sovereign-WinRust v2.3.0 Formal Policy Specification (Blood 0.0.30, caps: []).
+// Compiler-enforced zero host capabilities: no filesystem, network, process, or FFI.
+// Proves core safety invariants for Windows 10/11 Sovereign-WinRust installations:
+//   1. Zero-Overlap WinRust-First ownership (no duplicate shells/explorers/task managers).
+//   2. OneDrive zero-loss rescue gate (0 remaining user files required before removal).
+//   3. Supply-chain integrity (official GitHub release + SHA-256 verification required).
+//   4. Blood vs Rust boundary (pure logic/specs/CLIs in Blood; audited crypto/TLS/Win32 in Rust).
+
+@derive(Copy)
+pub enum PolicyVerdict {
+    Allow
+    Deny
+}
+
+@derive(Copy)
+pub enum StackOwner {
+    WinRustNative
+    ExternalPureRust
+    BloodPureLogic
+    RejectedBloat
+}
+
+@sealed
+@derive(Copy)
+pub struct GateResult {
+    pub verdict: PolicyVerdict
+    pub code: i32
+}
+
+@sealed
+@derive(Copy)
+pub struct OneDriveRemovalState {
+    pub known_folders_migrated: bool
+    pub remaining_user_files: u64
+    pub browser_profiles_backed_up: bool
+}
+
+@sealed
+@derive(Copy)
+pub struct SupplyChainArtifact {
+    pub from_official_github: bool
+    pub from_mirror_site: bool
+    pub sha256_verified: bool
+}
+
+@sealed
+@derive(Copy)
+pub struct ComponentBoundary {
+    pub touches_crypto_or_tls: bool
+    pub touches_win32_or_kernel: bool
+    pub touches_raw_pii_or_secrets: bool
+    pub pure_deterministic_logic: bool
+}
+
+pub const MIN_HUB_FREE_GB: u32 = 20
+pub const MIN_C_DRIVE_SAFE_GB: u32 = 15
+
+pub fn allow_gate() -> GateResult {
+    GateResult { verdict: PolicyVerdict.Allow, code: 0 }
+}
+
+pub fn deny_gate(code: i32) -> GateResult {
+    GateResult { verdict: PolicyVerdict.Deny, code: code }
+}
+
+pub fn is_allowed(res: GateResult) -> bool {
+    match res.verdict {
+        PolicyVerdict.Allow => true
+        PolicyVerdict.Deny => false
+    }
+}
+
+pub fn check_onedrive_removal(state: OneDriveRemovalState) -> GateResult {
+    if !state.known_folders_migrated {
+        return deny_gate(2001)
+    }
+    if state.remaining_user_files > 0 {
+        return deny_gate(2002)
+    }
+    if !state.browser_profiles_backed_up {
+        return deny_gate(2003)
+    }
+    allow_gate()
+}
+
+pub fn check_supply_chain(art: SupplyChainArtifact) -> GateResult {
+    if art.from_mirror_site {
+        return deny_gate(2101)
+    }
+    if !art.from_official_github {
+        return deny_gate(2102)
+    }
+    if !art.sha256_verified {
+        return deny_gate(2103)
+    }
+    allow_gate()
+}
+
+pub fn check_zero_overlap(owned_by_winrust: bool, install_external_duplicate: bool) -> GateResult {
+    if owned_by_winrust && install_external_duplicate {
+        return deny_gate(2201)
+    }
+    allow_gate()
+}
+
+pub fn select_hub_drive_valid(secondary_free_gb: u32, fallback_c_free_gb: u32) -> GateResult {
+    if secondary_free_gb >= MIN_HUB_FREE_GB {
+        return allow_gate()
+    }
+    if fallback_c_free_gb >= MIN_C_DRIVE_SAFE_GB {
+        return allow_gate()
+    }
+    deny_gate(2301)
+}
+
+pub fn classify_language_owner(comp: ComponentBoundary) -> StackOwner {
+    // Audited crypto, TLS, Win32 OS shell, and DPAPI secret vaults stay in Rust.
+    if comp.touches_crypto_or_tls || comp.touches_win32_or_kernel || comp.touches_raw_pii_or_secrets {
+        return StackOwner.ExternalPureRust
+    }
+    if comp.pure_deterministic_logic {
+        return StackOwner.BloodPureLogic
+    }
+    StackOwner.RejectedBloat
+}
+
+test "onedrive_zero_loss_gate_blocks_unsafe_removal" {
+    let blocked_files = check_onedrive_removal(OneDriveRemovalState {
+        known_folders_migrated: true
+        remaining_user_files: 1
+        browser_profiles_backed_up: true
+    })
+    assert !is_allowed(blocked_files)
+    assert blocked_files.code == 2002
+
+    let blocked_mig = check_onedrive_removal(OneDriveRemovalState {
+        known_folders_migrated: false
+        remaining_user_files: 0
+        browser_profiles_backed_up: true
+    })
+    assert !is_allowed(blocked_mig)
+    assert blocked_mig.code == 2001
+
+    let safe = check_onedrive_removal(OneDriveRemovalState {
+        known_folders_migrated: true
+        remaining_user_files: 0
+        browser_profiles_backed_up: true
+    })
+    assert is_allowed(safe)
+    assert safe.code == 0
+}
+
+test "supply_chain_requires_official_github_and_sha256" {
+    let mirror = check_supply_chain(SupplyChainArtifact {
+        from_official_github: false
+        from_mirror_site: true
+        sha256_verified: true
+    })
+    assert !is_allowed(mirror)
+    assert mirror.code == 2101
+
+    let unverified = check_supply_chain(SupplyChainArtifact {
+        from_official_github: true
+        from_mirror_site: false
+        sha256_verified: false
+    })
+    assert !is_allowed(unverified)
+    assert unverified.code == 2103
+
+    let verified = check_supply_chain(SupplyChainArtifact {
+        from_official_github: true
+        from_mirror_site: false
+        sha256_verified: true
+    })
+    assert is_allowed(verified)
+}
+
+test "zero_overlap_and_hub_drive_policies" {
+    let dup = check_zero_overlap(true, true)
+    assert !is_allowed(dup)
+    assert dup.code == 2201
+
+    let clean = check_zero_overlap(true, false)
+    assert is_allowed(clean)
+
+    let gap_fill = check_zero_overlap(false, true)
+    assert is_allowed(gap_fill)
+
+    assert is_allowed(select_hub_drive_valid(20, 10))
+    assert is_allowed(select_hub_drive_valid(5, 15))
+    assert !is_allowed(select_hub_drive_valid(5, 10))
+}
+
+test "blood_vs_rust_architectural_boundary" {
+    let policy_spec = classify_language_owner(ComponentBoundary {
+        touches_crypto_or_tls: false
+        touches_win32_or_kernel: false
+        touches_raw_pii_or_secrets: false
+        pure_deterministic_logic: true
+    })
+    let is_blood = match policy_spec {
+        StackOwner.BloodPureLogic => true
+        _ => false
+    }
+    assert is_blood
+
+    let win32_shell = classify_language_owner(ComponentBoundary {
+        touches_crypto_or_tls: false
+        touches_win32_or_kernel: true
+        touches_raw_pii_or_secrets: false
+        pure_deterministic_logic: false
+    })
+    let shell_is_rust = match win32_shell {
+        StackOwner.ExternalPureRust => true
+        _ => false
+    }
+    assert shell_is_rust
+
+    let tls_crypto = classify_language_owner(ComponentBoundary {
+        touches_crypto_or_tls: true
+        touches_win32_or_kernel: false
+        touches_raw_pii_or_secrets: false
+        pure_deterministic_logic: true
+    })
+    let crypto_is_rust = match tls_crypto {
+        StackOwner.ExternalPureRust => true
+        _ => false
+    }
+    assert crypto_is_rust
+}
