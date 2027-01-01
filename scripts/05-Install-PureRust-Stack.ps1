@@ -13,6 +13,7 @@ param(
     [ValidateSet('Minimal', 'Full', 'Gaming')][string]$Profile = 'Full',
     [switch]$IncludeAutomation,
     [switch]$IncludeBlood,
+    [switch]$IncludeBloodBrowser,
     [switch]$IncludeOffice,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
@@ -349,8 +350,41 @@ if ($IncludeBlood) {
             if (Test-Path $bloodExe) {
                 Write-Output "Installed Blood -> $((& $bloodExe --version 2>&1) -join ' ')"
             }
+            # Sync official Blood AI agent skill (SKILL.md + std.sig + pkg.sig) into user .agents/skills/blood
+            $bloodSkillSrc = Join-Path $bloodDir 'share\blood\skill'
+            if (Test-Path $bloodSkillSrc) {
+                $bloodSkillDst = Join-Path $ctx.UserProfile '.agents\skills\blood'
+                New-Item -ItemType Directory -Path $bloodSkillDst -Force | Out-Null
+                Copy-Item -Path "$bloodSkillSrc\*" -Destination $bloodSkillDst -Recurse -Force
+                Write-Output "Synced official Blood agent skill -> $bloodSkillDst"
+            }
         }
     } catch { Write-Output "Blood toolchain note: $($_.Exception.Message)" }
+}
+
+if ($IncludeBloodBrowser) {
+    Write-Output 'Installing context-dot-dev/blood-browser (single-binary Blood headless browser + MCP, SHA-256 verified)...'
+    try {
+        $bbRel = Invoke-RestMethod -Uri 'https://api.github.com/repos/context-dot-dev/blood-browser/releases/latest' -Headers @{'User-Agent' = 'Sovereign-WinRust'} -TimeoutSec 20
+        $bbExeAsset = $bbRel.assets | Where-Object { $_.name -eq 'blood-browser-windows-x64.exe' } | Select-Object -First 1
+        $bbShaAsset = $bbRel.assets | Where-Object { $_.name -eq 'SHA256SUMS' } | Select-Object -First 1
+        if ($bbExeAsset) {
+            $bbDl = Join-Path $ctx.InstallersDir $bbExeAsset.name
+            Invoke-WebRequest -Uri $bbExeAsset.browser_download_url -OutFile $bbDl -UseBasicParsing -TimeoutSec 180
+            if ($bbShaAsset) {
+                $bbShaFile = Join-Path $ctx.InstallersDir 'BloodBrowser_SHA256SUMS.txt'
+                Invoke-WebRequest -Uri $bbShaAsset.browser_download_url -OutFile $bbShaFile -UseBasicParsing -TimeoutSec 30
+                $actual = (Get-FileHash -Path $bbDl -Algorithm SHA256).Hash.ToLower()
+                if ((Get-Content -Path $bbShaFile -Raw).ToLower() -notmatch $actual) {
+                    throw "SECURITY ABORT: blood-browser $($bbRel.tag_name) SHA-256 ($actual) did NOT match SHA256SUMS!"
+                }
+                Write-Output "blood-browser $($bbRel.tag_name) SHA-256 verified 100%: $actual"
+            }
+            $bbDest = Join-Path $ctx.RustBinDir 'blood-browser.exe'
+            Copy-Item -Path $bbDl -Destination $bbDest -Force
+            Write-Output "Installed blood-browser -> $((& $bbDest --version 2>&1) -join ' ')"
+        }
+    } catch { Write-Output "blood-browser note: $($_.Exception.Message)" }
 }
 
 if ($IncludeAutomation) {

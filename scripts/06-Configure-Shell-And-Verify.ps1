@@ -75,10 +75,12 @@ foreach ($pEntry in ($curPath -split ';')) {
 $ryExe  = Get-ChildItem (Join-Path $ctx.ToolsDir 'Rustyard') -Filter 'rustyard.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 $altExe = Get-ChildItem (Join-Path $ctx.ToolsDir 'Altair') -Filter '*altair*.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch 'elevator' } | Select-Object -First 1
 $bloodBin = Join-Path $ctx.DevCacheDir 'blood\bin'
+$bloodToolsBin = Join-Path $ctx.ToolsDir 'BloodBin'
 $addDirs = @($ctx.RustBinDir, "$up\.local\bin")
 if ($ryExe)    { $addDirs += $ryExe.DirectoryName }
 if ($altExe)   { $addDirs += $altExe.DirectoryName }
-if (Test-Path $bloodBin) { $addDirs += $bloodBin }
+if (Test-Path $bloodBin)      { $addDirs += $bloodBin }
+if (Test-Path $bloodToolsBin) { $addDirs += $bloodToolsBin }
 foreach ($ad in $addDirs) {
     $adKey = $ad.TrimEnd('\').ToLowerInvariant()
     if ((Test-Path $ad) -and -not $seenPaths.ContainsKey($adKey)) {

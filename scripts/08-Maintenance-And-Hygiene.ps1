@@ -268,6 +268,38 @@ if ($UpgradeAll) {
             } catch { Write-Output "Blood upgrade note: $($_.Exception.Message)" }
         }
 
+        # Upgrade context-dot-dev/blood-browser if installed in Hub\Tools\RustBin (SHA-256 verified)
+        $bbExe = Join-Path $ctx.RustBinDir 'blood-browser.exe'
+        if (Test-Path $bbExe) {
+            Write-Output ">>> Checking context-dot-dev/blood-browser update (SHA-256 verified)..."
+            try {
+                $curBb = ((& $bbExe --version 2>&1) | Select-Object -First 1)
+                $bbRel = Invoke-RestMethod -Uri 'https://api.github.com/repos/context-dot-dev/blood-browser/releases/latest' -Headers @{'User-Agent' = 'Sovereign-WinRust'} -TimeoutSec 20
+                $latestBb = $bbRel.tag_name.TrimStart('v')
+                if ($curBb -notmatch [regex]::Escape($latestBb)) {
+                    $bbAsset = $bbRel.assets | Where-Object { $_.name -eq 'blood-browser-windows-x64.exe' } | Select-Object -First 1
+                    $bbSha   = $bbRel.assets | Where-Object { $_.name -eq 'SHA256SUMS' } | Select-Object -First 1
+                    if ($bbAsset) {
+                        $bbDl = Join-Path $ctx.InstallersDir $bbAsset.name
+                        $ProgressPreference = 'SilentlyContinue'
+                        Invoke-WebRequest -Uri $bbAsset.browser_download_url -OutFile $bbDl -UseBasicParsing -TimeoutSec 180
+                        if ($bbSha) {
+                            $bbShaFile = Join-Path $ctx.InstallersDir 'BloodBrowser_SHA256SUMS.txt'
+                            Invoke-WebRequest -Uri $bbSha.browser_download_url -OutFile $bbShaFile -UseBasicParsing -TimeoutSec 30
+                            $actual = (Get-FileHash -Path $bbDl -Algorithm SHA256).Hash.ToLower()
+                            if ((Get-Content -Path $bbShaFile -Raw).ToLower() -notmatch $actual) {
+                                throw "SECURITY ABORT: blood-browser $($bbRel.tag_name) SHA-256 mismatch!"
+                            }
+                        }
+                        Copy-Item -Path $bbDl -Destination $bbExe -Force
+                        Write-Output "Upgraded blood-browser -> $((& $bbExe --version 2>&1) -join ' ')"
+                    }
+                } else {
+                    Write-Output "blood-browser is already up to date ($curBb)."
+                }
+            } catch { Write-Output "blood-browser upgrade note: $($_.Exception.Message)" }
+        }
+
         # Prune stale WinRust selfhang-*.dmp crash dumps if present
         $wrRoaming = Join-Path $ctx.UserProfile 'AppData\Roaming\WinRust'
         Get-ChildItem -Path $wrRoaming -Filter 'selfhang-*.dmp' -ErrorAction SilentlyContinue | ForEach-Object {

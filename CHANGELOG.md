@@ -2,6 +2,17 @@
 
 All notable changes to **Sovereign-WinRust** are documented here.
 
+## [v2.4.0] - 2027-01-01
+
+### Added & Fixed
+- **Single-Binary Blood Headless Browser + MCP (`-IncludeBloodBrowser`):**
+  - Installs SHA-256 verified `context-dot-dev/blood-browser` (`blood-browser-windows-x64.exe`, zero Chromium inside) into `<Hub>\Tools\RustBin\blood-browser.exe`, with automatic SHA-256 verified upgrades in `scripts/08-Maintenance-And-Hygiene.ps1 -UpgradeAll`.
+- **Official Blood Agent Skill Auto-Sync & `BloodBin` PATH Support:**
+  - `-IncludeBlood` now automatically syncs `share/blood/skill/` (`SKILL.md`, `std.sig`, `pkg.sig`) into `%USERPROFILE%\.agents\skills\blood\`.
+  - Phase 5 (`06-Configure-Shell-And-Verify.ps1`) automatically wires `<Hub>\Tools\BloodBin` onto the clean deduplicated User PATH when present.
+- **Topgrade v18 Config Compatibility:**
+  - Replaced deprecated `no_retry = true` with `ask_retry = false` in `config/topgrade.toml`.
+
 ## [v2.3.0] - 2027-01-01
 
 ### Added

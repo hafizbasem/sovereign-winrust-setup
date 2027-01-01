@@ -123,7 +123,7 @@ Every built-in module of **`HuhDept/WinRust`** has absolute priority. External P
 | **Terminal, Shell & Dev CLI** | `Rio` (OLED) + `PowerShell 7` + `Starship` + `JetBrainsMono Nerd Font` + `Git` + `delta` + `gitui` + `tealdeer` (`tldr`) + `dua-cli` + `Trippy` + `eza` + `fd` + `ripgrep` + `bat` + `zoxide` + `Atuin` + `Yaak` + `xh` + `mise` + `uv` + `topgrade` + `CC-Switch` | Zero extra code editor by default (opt-in `Zed` via `-IncludeZed`) • Optional Pure-Rust fuzzy finder `skim` via `-UseSkim` • Auto-primed offline `tldr` cache |
 | **Day-2 Maintenance & Zero-Remnant Hygiene** | **`scripts/08-Maintenance-And-Hygiene.ps1`** | Prunes dead/stale WinGet PATH entries, deduplicates Per-User vs System toolchains (e.g. duplicate `Google Cloud SDK` saving ~650+ MB), root-purges orphaned apps (`-PurgeApps`), and updates WinGet/npm/`gcloud`/`tldr` with strict SHA-256 verification |
 | **Pure-Rust Office & PDF Suite (`-IncludeOffice`)** | **`ArtCraft` (`WordCraft` · `PdfCraft` · `GridCraft` · `DeckCraft`)** | Optional 100% Pure-Rust `.docx` / `.pdf` / `.xlsx` / `.pptx` suite via WinGet + automatic clean `HKCU` file associations (plus `PhotoView`, `WinRust Notepad` & `rust-explorer` ZIP handlers) |
-| **Blood Formal Policy & Dev Toolchain (`-IncludeBlood`)** | **`anomalyco/blood` (`v0.0.30+`)** + **`blood/sovereign-policy/`** | Optional SHA-256 verified Blood compiler installed into `<Hub>\DevCache\blood` + pure `caps: []` `@sealed` formal verifier for Sovereign-WinRust safety gates (pure logic/specs/CLIs in Blood; audited Win32/shell/crypto/TLS in Rust) |
+| **Blood Formal Policy, Agent Skill & Headless Browser (`-IncludeBlood`, `-IncludeBloodBrowser`)** | **`anomalyco/blood` (`v0.0.30+`)** + **`blood/sovereign-policy/`** + **`blood-browser`** | SHA-256 verified Blood compiler (`<Hub>\DevCache\blood`), auto-synced official Blood `SKILL.md` (`~/.agents/skills/blood`), pure `caps: []` `@sealed` formal safety verifier, and optional 26-38 MB single-file Chromium-free `blood-browser` (Markdown/screenshots/Playwright/MCP) |
 | **OEM Hardware Control (Auto-Detected)** | **Huawei -> `HwCharge`** • **ASUS -> `G-Helper`** • **Lenovo -> `LLT`** | Verifies live BIOS ACPI-WMI support (`75-80%` battery limit at `0 MB` RAM) before removing vendor bloat while preserving Fn/OSD & Audio |
 
 ---
@@ -161,7 +161,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\08-Maintenance-And-Hygiene.ps
 | `-AuditOnly` | Switch | Read-only forensic audit (`Audit_Report.md` + `machine-profile.json`, incl. WinRust & Blood versions) |
 | `-MaintenanceOnly` | Switch | Runs Phase 7 Day-2 maintenance: PATH hygiene, toolchain deduplication, Blood & unified updater, and crash-dump cleanup |
 | `-IncludeAutomation` | Switch | Installs isolated `@playwright/mcp` + `Patchright` + `Camoufox` on `<Hub>\DevCache` |
-| `-IncludeBlood` | Switch | Installs SHA-256 verified `anomalyco/blood` (`v0.0.30+`) onto `<Hub>\DevCache\blood` + PATH + `BLOOD_HOME` |
+| `-IncludeBlood` | Switch | Installs SHA-256 verified `anomalyco/blood` (`v0.0.30+`) onto `<Hub>\DevCache\blood` + PATH + `BLOOD_HOME` + official `.agents/skills/blood` |
+| `-IncludeBloodBrowser` | Switch | Installs SHA-256 verified `context-dot-dev/blood-browser` (Chromium-free single-file Blood headless browser + MCP server) into `Tools\RustBin` |
 | `-IncludeOffice` | Switch | Installs 100% Pure-Rust `ArtCraft` Office & PDF suite (`WordCraft`, `PdfCraft`, `GridCraft`, `DeckCraft`) + clean file associations |
 | `-IncludeZen` | Switch | Also installs optional Gecko browser (`Zen Browser` with auto `policies.json`) |
 | `-IncludeZed` | Switch | Opt-in installation of `Zed` Pure-Rust code editor |

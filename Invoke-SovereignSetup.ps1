@@ -22,6 +22,7 @@ param(
     [switch]$MaintenanceOnly,
     [switch]$IncludeAutomation,
     [switch]$IncludeBlood,
+    [switch]$IncludeBloodBrowser,
     [switch]$IncludeOffice,
     [switch]$IncludeZen,
     [switch]$IncludeZed,
@@ -63,9 +64,10 @@ if (-not $ctx.IsAdmin) {
         winget install -e --id gerardog.gsudo --silent --accept-package-agreements --accept-source-agreements --disable-interactivity | Out-Null
     }
     $passArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $MyInvocation.MyCommand.Path, '-Profile', $Profile, '-WinRustLang', $WinRustLang, '-WinRustStyle', $WinRustStyle, '-HubRoot', $ctx.HubRoot)
-    if ($IncludeAutomation) { $passArgs += '-IncludeAutomation' }
-    if ($IncludeBlood)      { $passArgs += '-IncludeBlood' }
-    if ($IncludeOffice)     { $passArgs += '-IncludeOffice' }
+    if ($IncludeAutomation)   { $passArgs += '-IncludeAutomation' }
+    if ($IncludeBlood)        { $passArgs += '-IncludeBlood' }
+    if ($IncludeBloodBrowser) { $passArgs += '-IncludeBloodBrowser' }
+    if ($IncludeOffice)       { $passArgs += '-IncludeOffice' }
     if ($IncludeZen)        { $passArgs += '-IncludeZen' }
     if ($IncludeZed)        { $passArgs += '-IncludeZed' }
     if ($UseSkim)           { $passArgs += '-UseSkim' }
@@ -92,9 +94,10 @@ if ($SkipDISM) { $p3Args['SkipDISM'] = $true }
 & (Join-Path $scriptsDir '04-Core-Repair-Debloat-AI-Purge.ps1') @p3Args
 
 $p4Args = @{ Profile = $Profile; HubRoot = $ctx.HubRoot }
-if ($IncludeAutomation) { $p4Args['IncludeAutomation'] = $true }
-if ($IncludeBlood)      { $p4Args['IncludeBlood']      = $true }
-if ($IncludeOffice)     { $p4Args['IncludeOffice']     = $true }
+if ($IncludeAutomation)   { $p4Args['IncludeAutomation']   = $true }
+if ($IncludeBlood)        { $p4Args['IncludeBlood']        = $true }
+if ($IncludeBloodBrowser) { $p4Args['IncludeBloodBrowser'] = $true }
+if ($IncludeOffice)       { $p4Args['IncludeOffice']       = $true }
 if ($IncludeZen)        { $p4Args['IncludeZen']        = $true }
 if ($IncludeZed)        { $p4Args['IncludeZed']        = $true }
 if ($UseSkim)           { $p4Args['UseSkim']           = $true }
